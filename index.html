@@ -1101,7 +1101,7 @@ function uploadForm(){
   <input id="creatorGalleryInput" type="file" accept="video/*" hidden>
   <input id="creatorCameraInput" type="file" accept="video/*" capture="environment" hidden>
   <div id="creatorEditor" class="creator-editor hidden">
-   <div class="creator-editor-head"><b>Editar video</b><div class="creator-editor-actions"><button type="button" id="creatorChooseAnother">🖼️ Cambiar video</button><button type="button" id="creatorBack">Volver a cámara</button></div></div>
+   <div class="creator-editor-head"><b>Editar video</b><button type="button" id="creatorBack">Volver a cámara</button></div>
    <video id="creatorPreview" controls playsinline></video>
    <div class="filter-label">Filtros</div>
    <div class="filter-presets"><button type="button" data-filter="original" class="selected">Original</button><button type="button" data-filter="vivid">Vivo</button><button type="button" data-filter="warm">Cálido</button><button type="button" data-filter="mono">B/N</button><button type="button" data-filter="soft">Suave</button></div>
@@ -1110,6 +1110,7 @@ function uploadForm(){
    <div class="field"><label>Categoría</label><select id="videoCategory"><option>Vida diaria</option><option>Familia</option><option>Humor</option><option>Novela</option><option>Belleza</option><option>Ventas</option><option>Música</option><option>Deportes</option><option>Videojuegos</option><option>Noticias</option><option>Aprendizaje</option><option>Comida peruana</option><option>Talento</option><option>Educación</option><option>Bromas</option></select></div>
    <div class="creator-copyright-info"><b>© Protección de audio de LIKEPE</b><p>Cuando conectemos la revisión automática de derechos, si se detecta música protegida, LIKEPE silenciará el audio del video y enviará una notificación al creador. Por ahora, esta detección todavía no está activa: publica solo contenido propio o con permiso.</p></div>
    <button class="primary creator-publish" id="creatorPublish" type="button">Publicar video</button>
+   <div id="creatorPublishStatus" role="status" aria-live="polite" style="display:none;margin:12px 0;padding:13px;border:1px solid #45495a;border-radius:12px;background:#171a23;color:#fff;font-size:14px;line-height:1.45;overflow-wrap:anywhere"></div>
   </div>
  </div>`);
  const camera=$('creatorCamera'),placeholder=$('creatorPlaceholder'),status=$('creatorStatus');
@@ -1154,7 +1155,6 @@ function uploadForm(){
  $('creatorClose').onclick=()=>{stopCamera();if(previewUrl)URL.revokeObjectURL(previewUrl);closeModal()};
  $('creatorHelp').onclick=()=>say('Graba con la cámara o selecciona un video de tu galería.');
  $('creatorGallery').onclick=() => gallery.click();
- $('creatorChooseAnother').onclick=()=>gallery.click();
  $('creatorNativeCamera').onclick=()=>cameraInput.click();
  $('creatorCreateMode').onclick=()=>gallery.click();
  $('creatorCameraMode').onclick=()=>startCamera();
@@ -1178,25 +1178,64 @@ function uploadForm(){
  ['filterBrightness','filterContrast','filterSaturation'].forEach(id=>$(id).oninput=applyFilter);
  document.querySelectorAll('[data-filter]').forEach(b=>b.onclick=()=>{preset=b.dataset.filter;document.querySelectorAll('[data-filter]').forEach(x=>x.classList.toggle('selected',x===b));applyFilter()});
  $('creatorPublish').onclick=async()=>{
-  if(!selectedFile)return say('Primero graba o selecciona un video.');
-  const filters=filterValues(),u=user();
+  const btn=$('creatorPublish'),status=$('creatorPublishStatus');
+  const report=(message,kind='info')=>{
+    status.style.display='block';
+    status.style.borderColor=kind==='error'?'#ff5577':kind==='success'?'#2cba83':'#5965a8';
+    status.style.color=kind==='error'?'#ffd5de':'#fff';
+    status.textContent=message;
+    status.scrollIntoView({block:'nearest',behavior:'smooth'});
+  };
+  if(!selectedFile){report('Primero selecciona un video de tu galería.','error');return;}
+  const fb=window.likepeFirebase,me=fb?.auth?.currentUser;
+  if(!fb){report('No se pudo conectar con Firebase. Recarga LIKEPE y vuelve a intentarlo.','error');return;}
+  if(!me){report('Tu sesión de Firebase no está activa. Cierra sesión en LIKEPE e inicia sesión nuevamente con tu correo y contraseña.','error');return;}
+  if(!selectedFile.type.startsWith('video/')){report('El archivo seleccionado no parece ser un video compatible.','error');return;}
+  if(btn.disabled)return;
+  btn.disabled=true;btn.textContent='Publicando…';
+  report(`Preparando video (${(selectedFile.size/1024/1024).toFixed(1)} MB)…`);
   try{
-   const fb=window.likepeFirebase,me=fb?.auth.currentUser;
-   if(!fb||!me)throw new Error('LOGIN_REQUIRED');
-   const profileSnap=await fb.get(fb.ref(fb.database,`users/${me.uid}/profile`));
-   if(!profileSnap.exists())throw new Error('PROFILE_MISSING');
-   const cloudProfile=profileSnap.val();
-   const postRef=fb.push(fb.ref(fb.database,'videos'));
-   const safeName=String(selectedFile.name||'video').replace(/[^a-zA-Z0-9._-]/g,'_');
-   const path=`videos/${me.uid}/${postRef.key}_${safeName}`;
-   const fileRef=fb.storageRef(fb.storage,path);
-   await fb.uploadBytes(fileRef,selectedFile,{contentType:selectedFile.type||'video/mp4'});
-   const downloadURL=await fb.getDownloadURL(fileRef);
-   const post={id:postRef.key,ownerUid:me.uid,owner:cloudProfile.username,displayName:cloudProfile.displayName||cloudProfile.username,caption:$('caption').value.trim(),category:$('videoCategory').value,name:selectedFile.name,type:selectedFile.type,storagePath:path,videoURL:downloadURL,created:Date.now(),featured:false,filters,muted:false};
-   await fb.set(postRef,post);
-   await saveVideo({...post,blob:selectedFile});
-   stopCamera();if(previewUrl)URL.revokeObjectURL(previewUrl);closeModal();showView('feed');refresh();say('¡Video publicado y guardado en la nube!');
-  }catch(e){console.error('LIKEPE cloud video publish:',e);say(e.code==='storage/unauthorized'?'Firebase Storage no permite subir videos. Hay que configurar sus reglas.':e.message==='LOGIN_REQUIRED'?'Inicia sesión para publicar.':'No se pudo publicar en la nube. Revisa Firebase Storage y sus reglas.');}
+    const profileSnap=await fb.get(fb.ref(fb.database,`users/${me.uid}/profile`));
+    if(!profileSnap.exists())throw new Error('PROFILE_MISSING');
+    const cloudProfile=profileSnap.val();
+    if(!cloudProfile.username)throw new Error('USERNAME_MISSING');
+    const postRef=fb.push(fb.ref(fb.database,'videos'));
+    const safeName=String(selectedFile.name||'video').replace(/[^a-zA-Z0-9._-]/g,'_');
+    const path=`videos/${me.uid}/${postRef.key}_${safeName}`;
+    const fileRef=fb.storageRef(fb.storage,path);
+    report('Conectado. Subiendo el video a Firebase Storage…');
+    await fb.uploadBytes(fileRef,selectedFile,{contentType:selectedFile.type||'video/mp4'});
+    report('Video subido. Guardando la publicación…');
+    const downloadURL=await fb.getDownloadURL(fileRef);
+    const post={id:postRef.key,ownerUid:me.uid,owner:cloudProfile.username,
+      displayName:cloudProfile.displayName||cloudProfile.username,
+      caption:$('caption').value.trim(),category:$('videoCategory').value,
+      name:selectedFile.name,type:selectedFile.type,storagePath:path,
+      videoURL:downloadURL,created:Date.now(),featured:false,
+      filters:filterValues(),muted:false};
+    await fb.set(postRef,post);
+    await saveVideo({...post,blob:selectedFile});
+    report('¡Video publicado correctamente!','success');
+    btn.textContent='¡Publicado!';
+    stopCamera();if(previewUrl)URL.revokeObjectURL(previewUrl);
+    setTimeout(()=>{closeModal();showView('feed');refresh();say('¡Video publicado y guardado en la nube!')},900);
+  }catch(e){
+    console.error('LIKEPE cloud video publish:',e);
+    let message='No se pudo completar la publicación.';
+    const code=e?.code||'';
+    if(e.message==='PROFILE_MISSING')message='Tu cuenta está iniciada, pero no encontramos tu perfil en Firebase.';
+    else if(e.message==='USERNAME_MISSING')message='Tu perfil de Firebase no tiene nombre de usuario.';
+    else if(code==='storage/unauthorized')message='Firebase Storage rechazó la subida. Hay que revisar las reglas de Storage.';
+    else if(code==='storage/canceled')message='La subida fue cancelada.';
+    else if(code==='storage/quota-exceeded')message='Se agotó la cuota de almacenamiento de Firebase.';
+    else if(code==='storage/retry-limit-exceeded')message='La conexión falló repetidamente durante la subida. Comprueba tu internet e inténtalo otra vez.';
+    else if(code==='database/permission-denied'||code==='PERMISSION_DENIED')message='Firebase Database rechazó guardar la publicación. Hay que revisar sus reglas.';
+    else if(code==='storage/unknown')message='Firebase Storage tuvo un error. Revisa las reglas y el estado del almacenamiento.';
+    else if(code==='auth/network-request-failed')message='No hay conexión con Firebase. Comprueba tus datos o Wi-Fi.';
+    else if(e?.message)message+=` Detalle: ${e.message}`;
+    report(message+(code?` (Código: ${code})`:''),'error');
+    btn.textContent='Reintentar publicación';
+  }finally{btn.disabled=false;}
  };
  startCamera();
 }
@@ -1722,45 +1761,10 @@ function theme(t){document.body.classList.toggle('light',t==='light');$('darkBtn
 .profile-actions #profileFollowBtn{min-width:170px}
 .profile-actions #profileFollowBtn:disabled{opacity:.7}
 </style>
-<style id="likepe-upload-visibility-fix">
-/* LIKEPE creator: modal takes precedence over the app navigation */
-#modalRoot{position:relative;z-index:10000}
-.modalback:has(.creator-screen){
-  position:fixed!important;inset:0!important;z-index:10000!important;
-  display:block!important;padding:0!important;background:#090a0f!important;
-  overflow:hidden!important;
-}
-.modal:has(.creator-screen){
-  position:absolute!important;inset:0!important;width:100%!important;
-  height:100%!important;max-height:100%!important;max-width:none!important;
-  margin:0!important;padding:0!important;border:0!important;border-radius:0!important;
-  overflow-y:auto!important;overscroll-behavior:contain!important;
-  -webkit-overflow-scrolling:touch!important;background:#090a0f!important;
-}
-body:has(#modalRoot .creator-screen) .likepe-bottom,
-body:has(#modalRoot .creator-screen) .bottom{display:none!important}
-.creator-screen{
-  box-sizing:border-box!important;min-height:100dvh!important;
-  padding:calc(env(safe-area-inset-top,0px) + 8px) 14px
-    calc(env(safe-area-inset-bottom,0px) + 28px)!important;
-}
-.creator-editor{padding:8px 0 30px!important}
-.creator-editor-head{position:sticky;top:0;z-index:20;background:#090a0f;
-  padding:8px 0 10px;margin:0 0 10px;gap:8px;flex-wrap:wrap}
-.creator-editor-actions{display:flex;gap:7px;flex-wrap:wrap}
-.creator-editor-actions button{border:0;background:#252936;color:#fff;
-  border-radius:9px;padding:9px 10px;font-size:12px;font-weight:800}
-.creator-editor video{max-height:30dvh!important;width:100%!important}
-.creator-publish{
-  position:sticky!important;bottom:calc(env(safe-area-inset-bottom,0px) + 8px)!important;
-  z-index:30!important;display:block!important;width:100%!important;
-  min-height:56px!important;margin:16px 0 10px!important;padding:16px!important;
-  box-shadow:0 -8px 22px #090a0f!important;
-}
-@media(max-width:560px){
- .creator-screen{padding-left:12px!important;padding-right:12px!important}
- .creator-editor .field{margin:10px 0!important}
- .creator-editor .notice,.creator-copyright-info{margin:9px 0!important;padding:10px!important}
-}
+<style id="likepe-publish-feedback-fix">
+.creator-publish{position:relative!important;bottom:auto!important;z-index:2!important;display:block!important;width:100%!important;margin:16px 0 10px!important;min-height:58px!important}
+#creatorPublishStatus{position:relative!important;z-index:3!important}
+.creator-editor{padding-bottom:28px!important}
+.creator-editor video{max-height:28dvh!important}
 </style>
-</body></html>
+\n</body></html>
