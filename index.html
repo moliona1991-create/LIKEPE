@@ -2106,4 +2106,49 @@ function theme(t){document.body.classList.toggle('light',t==='light');$('darkBtn
 .prestige-modal-emblem img{filter:drop-shadow(0 0 22px #c084fc);}
 </style>
 
+
+
+<!-- FIX: permitir desplazamiento vertical en Mi Dragón en móviles -->
+<style id="likepe-dragon-scroll-fix">
+@media (max-width:560px){
+  html:has(#dragon:not(.hidden)),
+  body:has(#dragon:not(.hidden)){
+    height:auto!important;
+    min-height:100%!important;
+    overflow-x:hidden!important;
+    overflow-y:auto!important;
+    -webkit-overflow-scrolling:touch!important;
+    overscroll-behavior-y:auto!important;
+  }
+  body:has(#dragon:not(.hidden)){
+    padding-bottom:calc(78px + env(safe-area-inset-bottom))!important;
+  }
+  body:has(#dragon:not(.hidden)) .app{
+    height:auto!important;
+    min-height:100dvh!important;
+    overflow:visible!important;
+    padding-bottom:calc(78px + env(safe-area-inset-bottom))!important;
+  }
+  body:has(#dragon:not(.hidden)) main{
+    height:auto!important;
+    min-height:100dvh!important;
+    overflow:visible!important;
+  }
+  body:has(#dragon:not(.hidden)) #dragon{
+    display:block!important;
+    position:relative!important;
+    height:auto!important;
+    min-height:0!important;
+    max-height:none!important;
+    overflow:visible!important;
+    padding-bottom:24px!important;
+    touch-action:pan-y!important;
+  }
+  body:has(#dragon:not(.hidden)) .bottom{
+    position:fixed!important;
+    z-index:100!important;
+  }
+}
+</style>
+
 </body></html>
