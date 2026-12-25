@@ -937,12 +937,29 @@ body{min-height:100dvh;padding-top:env(safe-area-inset-top, 0px);padding-bottom:
 .likepe-audio-unlocked .first-audio-prompt{display:none!important}
 .video-stage{position:relative}
 </style>
+
+<style id="likepe-dragon-game">
+.dragon-hero{background:radial-gradient(circle at 50% 25%,#8b5cf655,transparent 42%),linear-gradient(145deg,#17152d,#101522 70%,#26133c);border:1px solid #7556b8;border-radius:20px;padding:18px;color:#fff;overflow:hidden}
+.dragon-stage{display:grid;place-items:center;min-height:190px;background:radial-gradient(circle,#8b5cf633,transparent 65%)}
+.dragon-avatar{font-size:100px;filter:drop-shadow(0 0 22px #b78cff);animation:dragonFloat 2.4s ease-in-out infinite}
+@keyframes dragonFloat{50%{transform:translateY(-10px) scale(1.04)}}
+.dragon-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:12px 0}
+.dragon-stat{background:#ffffff12;border:1px solid #ffffff20;border-radius:12px;padding:10px}
+.dragon-stat b{display:block;font-size:18px}.dragon-stat small{color:#d8d1ec}
+.dragon-bar{height:9px;border-radius:99px;background:#ffffff25;overflow:hidden;margin-top:6px}.dragon-bar i{display:block;height:100%;background:linear-gradient(90deg,#22d3ee,#a78bfa,#f0abfc);border-radius:99px}
+.dragon-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.dragon-actions button{flex:1 1 130px}
+.dragon-ranks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.dragon-rank{border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:10px;font-size:12px}
+.dragon-rank.current{border-color:#a78bfa;background:#6d28d922;box-shadow:0 0 0 1px #a78bfa55}
+.dragon-note{font-size:12px;color:var(--muted);line-height:1.5}
+@media(max-width:560px){.dragon-hero{margin:12px}.dragon-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
 </head>
 <body>
 <div class="app">
 <aside class="sidebar">
  <div class="brand">LIKE<span>PE</span><div class="tag">EL PERÚ ESTÁ AQUÍ</div></div>
- <nav class="nav"><button class="active" data-view="feed">⌂ <span class="txt">Inicio</span></button><button data-view="explore">⌕ <span class="txt">Explorar</span></button><button data-view="following">♧ <span class="txt">Siguiendo</span></button><button data-view="live">🔴 <span class="txt">LIKEPE Live</span></button><button data-view="gaming">🎮 <span class="txt">LIKEPE Gaming</span></button><button data-view="profile">♙ <span class="txt">Mi perfil</span></button><button data-view="store">🛒 <span class="txt">Tienda</span></button></nav>
+ <nav class="nav"><button class="active" data-view="feed">⌂ <span class="txt">Inicio</span></button><button data-view="explore">⌕ <span class="txt">Explorar</span></button><button data-view="following">♧ <span class="txt">Siguiendo</span></button><button data-view="live">🔴 <span class="txt">LIKEPE Live</span></button><button data-view="gaming">🎮 <span class="txt">LIKEPE Gaming</span></button><button data-view="dragon">🐉 <span class="txt">Mi Dragón</span></button><button data-view="profile">♙ <span class="txt">Mi perfil</span></button><button data-view="store">🛒 <span class="txt">Tienda</span></button></nav>
  <button class="create" id="openUpload">＋ <span class="txt">Subir video</span></button>
 </aside>
 <main>
@@ -955,6 +972,7 @@ body{min-height:100dvh;padding-top:env(safe-area-inset-top, 0px);padding-bottom:
    <button data-view="explore">⌕　Explorar</button>
    <button data-view="live">🔴　LIKEPE Live</button>
    <button data-view="gaming">🎮　LIKEPE Gaming</button>
+  <button data-view="dragon">🐉　Mi Dragón</button>
   </div>
  </div>
  <section id="authArea" class="authbox">
@@ -968,6 +986,7 @@ body{min-height:100dvh;padding-top:env(safe-area-inset-top, 0px);padding-bottom:
  <section id="notifications" class="hidden"></section>
  <section id="live" class="hidden"></section>
  <section id="gaming" class="hidden"></section>
+ <section id="dragon" class="hidden"></section>
  <section id="adult" class="hidden"></section>
  <section id="store" class="hidden"></section>
 </main>
@@ -1560,7 +1579,45 @@ async function renderPeopleSearch(){
  };
 }
 
-function showView(v){if(v!=='profile')profileTarget=null;$('mobileMenu')?.classList.remove('open');if(v==='adult'){adultGate();return}document.querySelectorAll('video').forEach(video=>{video.pause();video.currentTime=video.currentTime});view=v;['feed','profile','explore','following','notifications','live','gaming','adult','store'].forEach(id=>$(id).classList.toggle('hidden',id!==v));document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===v));$('feedMenuDropdown')?.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===v));$('pageTitle').textContent=v==='profile'?'Perfil':v==='following'?'Amigos':v==='explore'?'Explorar':v==='store'?'Tienda LIKEPE 🛒':v==='notifications'?'Notificaciones':v==='live'?'LIKEPE Live 🔴':v==='gaming'?'LIKEPE Gaming 🎮':'Para ti';if(v==='profile'){renderProfile();if(!profileTarget||profileTarget===current)setTimeout(addMilestonePanel,0)}if(v==='notifications')renderNotifications();if(v==='store')renderStore();if(v==='live')renderLive();if(v==='gaming')renderGaming();if(v==='following')renderPeopleSearch();if(v==='explore')$('explore').innerHTML='<div class="panel"><h2>Explorar Perú 🇵🇪</h2><p class="muted">#ComidaPeruana　#HumorPeruano　#MiBarrio　#OrgulloPeruano</p><p>Pronto podrás descubrir videos por categoría y ciudad.</p><p class="notice">LIKEPE mantiene una comunidad apta para todos los públicos; no incluye una sección de contenido adulto.</p></div>'}
+
+const DRAGON_STAGES=['Bebé','Aprendiz','Joven','Guerrero','Guardián','Élite','Épico','Legendario','Mítico','Celestial'];
+function dragonData(){try{return JSON.parse(localStorage.getItem('likepe-my-dragon')||'null')||{name:'Chispa',stage:0,energy:100,life:100,attack:10,defense:8,xp:0,wins:0}}catch(_){return {name:'Chispa',stage:0,energy:100,life:100,attack:10,defense:8,xp:0,wins:0}}}
+function saveDragon(d){localStorage.setItem('likepe-my-dragon',JSON.stringify(d))}
+function renderDragon(){
+ const host=$('dragon');if(!host)return;const d=dragonData(),stage=d.stage||0;
+ const thresholds=[0,20,50,90,140,200,270,350,450,600];
+ const next=stage<9?thresholds[stage+1]:thresholds[9],prev=thresholds[stage]||0;
+ const pct=stage===9?100:Math.max(0,Math.min(100,((d.xp-prev)/(next-prev))*100));
+ host.innerHTML=`<div class="dragon-hero">
+ <div style="font-size:11px;letter-spacing:2px;color:#d6c4ff;font-weight:900">LIKEPE · JUEGO DE CRIANZA Y BATALLAS</div>
+ <h2 style="font-size:27px;margin:7px 0">🐉 Mi Dragón</h2>
+ <p style="color:#e7defb;margin:0">Cuídalo, entrénalo y llévalo hasta su evolución Celestial.</p>
+ <div class="dragon-stage"><div class="dragon-avatar" aria-label="Dragón bebé">🐉</div></div>
+ <div style="text-align:center"><h2 style="margin:0">${esc(d.name||'Chispa')}</h2><b style="color:#e9c7ff">${DRAGON_STAGES[stage]}</b></div>
+ <div class="dragon-stats">
+ <div class="dragon-stat">⚡ <small>Energía</small><b>${d.energy}/100</b><div class="dragon-bar"><i style="width:${d.energy}%"></i></div></div>
+ <div class="dragon-stat">❤️ <small>Vida</small><b>${d.life}/100</b><div class="dragon-bar"><i style="width:${d.life}%"></i></div></div>
+ <div class="dragon-stat">⚔️ <small>Ataque</small><b>${d.attack}</b></div>
+ <div class="dragon-stat">🛡️ <small>Defensa</small><b>${d.defense}</b></div></div>
+ <div class="dragon-note">Experiencia: ${d.xp} XP ${stage<9?`· Próxima evolución: ${Math.max(0,next-d.xp)} XP`:'· ¡Has alcanzado la etapa máxima!'}</div>
+ <div class="dragon-bar"><i style="width:${pct}%"></i></div>
+ <div class="dragon-actions">
+ <button class="primary" id="dragonFeed">🍖 Alimentar</button>
+ <button class="smallbtn" id="dragonTrain">🏋️ Entrenar</button>
+ <button class="smallbtn" id="dragonRest">💤 Descansar</button>
+ <button class="smallbtn" id="dragonBattle">⚔️ Batalla de práctica</button>
+ </div></div>
+ <div class="panel"><h3>🏆 Las 10 etapas</h3><div class="dragon-ranks">${DRAGON_STAGES.map((n,i)=>`<div class="dragon-rank ${i===stage?'current':''}">${i+1}. ${n} ${i<stage?'✓':i===stage?'· ACTUAL':''}</div>`).join('')}</div></div>
+ <div class="panel"><h3>🥇 Récord de batallas</h3><p>Victorias: <b>${d.wins||0}</b></p><p class="dragon-note">Esta primera versión incluye progreso local y batallas de práctica contra un rival automático. Las batallas reales entre usuarios y la sincronización en línea requieren conectar y probar el sistema multijugador y la base de datos.</p></div>`;
+ const act=(id,fn)=>{const b=$(id);if(b)b.onclick=()=>{const data=dragonData();fn(data);saveDragon(data);renderDragon()}};
+ act('dragonFeed',x=>{x.energy=Math.min(100,x.energy+22);x.life=Math.min(100,x.life+8);x.xp+=5;say('¡Ñam! Tu dragón recuperó energía y ganó 5 XP.')});
+ act('dragonTrain',x=>{if(x.energy<15){say('Necesita energía. Déjalo descansar.');return}x.energy-=15;x.attack+=2;x.defense+=1;x.xp+=12;say('¡Entrenamiento completado! Ataque y defensa aumentaron.')});
+ act('dragonRest',x=>{x.energy=Math.min(100,x.energy+35);x.life=Math.min(100,x.life+15);say('Tu dragón descansó y recuperó fuerzas.')});
+ act('dragonBattle',x=>{if(x.energy<20){say('Necesita al menos 20 de energía para combatir.');return}x.energy-=20;const power=x.attack+x.defense+Math.floor(Math.random()*15),enemy=18+stage*8+Math.floor(Math.random()*15);if(power>=enemy){x.wins=(x.wins||0)+1;x.xp+=20;x.life=Math.max(1,x.life-8);say('¡Victoria! Ganaste 20 XP.')}else{x.life=Math.max(1,x.life-18);say('Tu dragón perdió esta práctica. ¡Entrénalo y vuelve!')}});
+ if(stage<9&&d.xp>=thresholds[stage+1]){d.stage=stage+1;d.attack+=8;d.defense+=7;d.life=100;d.energy=100;saveDragon(d);say('✨ ¡Evolucionó a '+DRAGON_STAGES[d.stage]+'!');renderDragon()}
+}
+
+function showView(v){if(v!=='profile')profileTarget=null;$('mobileMenu')?.classList.remove('open');if(v==='adult'){adultGate();return}document.querySelectorAll('video').forEach(video=>{video.pause();video.currentTime=video.currentTime});view=v;['feed','profile','explore','following','notifications','live','gaming','dragon','adult','store'].forEach(id=>$(id).classList.toggle('hidden',id!==v));document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===v));$('feedMenuDropdown')?.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===v));$('pageTitle').textContent=v==='profile'?'Perfil':v==='following'?'Amigos':v==='explore'?'Explorar':v==='store'?'Tienda LIKEPE 🛒':v==='notifications'?'Notificaciones':v==='live'?'LIKEPE Live 🔴':v==='gaming'?'LIKEPE Gaming 🎮':v==='dragon'?'Mi Dragón 🐉':'Para ti';if(v==='profile'){renderProfile();if(!profileTarget||profileTarget===current)setTimeout(addMilestonePanel,0)}if(v==='notifications')renderNotifications();if(v==='store')renderStore();if(v==='live')renderLive();if(v==='gaming')renderGaming();if(v==='dragon')renderDragon();if(v==='following')renderPeopleSearch();if(v==='explore')$('explore').innerHTML='<div class="panel"><h2>Explorar Perú 🇵🇪</h2><p class="muted">#ComidaPeruana　#HumorPeruano　#MiBarrio　#OrgulloPeruano</p><p>Pronto podrás descubrir videos por categoría y ciudad.</p><p class="notice">LIKEPE mantiene una comunidad apta para todos los públicos; no incluye una sección de contenido adulto.</p></div>'}
 
 
 async function renderNotifications(){
