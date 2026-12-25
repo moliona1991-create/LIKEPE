@@ -961,7 +961,8 @@ body{min-height:100dvh;padding-top:env(safe-area-inset-top, 0px);padding-bottom:
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
 import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged, deleteUser } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
-import { getDatabase, ref, get, set, runTransaction } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-database.js";
+import { getDatabase, ref, get, set, runTransaction, push, update, remove, query, orderByChild, equalTo } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-database.js";
+import { getStorage, ref as storageRef, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-storage.js";
 const firebaseConfig = {
   apiKey: "AIzaSyB7Qe4vJlgH8ijs6UugS2a9SH6s2V45Mlg",
   authDomain: "likepe.firebaseapp.com",
@@ -975,7 +976,8 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const database = getDatabase(app);
-window.likepeFirebase = { auth, database, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged, deleteUser, ref, get, set, runTransaction };
+const storage = getStorage(app);
+window.likepeFirebase = { auth, database, storage, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged, deleteUser, ref, get, set, runTransaction, push, update, remove, query, orderByChild, equalTo, storageRef, uploadBytes, getDownloadURL };
 window.dispatchEvent(new Event('likepe-firebase-ready'));
 </script>
 <script>
@@ -1042,6 +1044,38 @@ function authForm(mode){
 async function hash(p,salt){let data=new TextEncoder().encode(p+':'+Array.from(salt).join(','));let buf=await crypto.subtle.digest('SHA-256',data);return Array.from(new Uint8Array(buf)).map(x=>x.toString(16).padStart(2,'0')).join('')}
 function user(){if(!current)return null;try{return JSON.parse(localStorage.getItem('likepe-users')||'{}')[current]||null}catch(_){return null}}
 async function signOut(){try{const fb=window.likepeFirebase;if(fb)await fb.signOut(fb.auth)}catch(e){console.error(e)}current=null;localStorage.removeItem('likepe-session');await refresh();say('Sesión cerrada.')}
+async function remoteProfileByUsername(username){
+ const fb=window.likepeFirebase;if(!fb||!fb.auth.currentUser)return null;
+ const key=String(username||'').replace(/^@/,'').trim().toLowerCase();if(!key)return null;
+ const idx=await fb.get(fb.ref(fb.database,`usernames/${key}`));if(!idx.exists())return null;
+ const uid=idx.val()?.uid;if(!uid)return null;
+ const snap=await fb.get(fb.ref(fb.database,`users/${uid}/profile`));
+ return snap.exists()?{...snap.val(),uid}:null;
+}
+async function remoteVideosByOwner(uid){
+ const fb=window.likepeFirebase;if(!fb||!uid||!fb.auth.currentUser)return [];
+ const q=fb.query(fb.ref(fb.database,'videos'),fb.orderByChild('ownerUid'),fb.equalTo(uid));
+ const snap=await fb.get(q);if(!snap.exists())return [];
+ return Object.entries(snap.val()||{}).map(([id,v])=>({...v,id,remote:true})).sort((a,b)=>(Number(b.created)||0)-(Number(a.created)||0));
+}
+async function followRemoteUser(targetUid,following){
+ const fb=window.likepeFirebase,me=fb?.auth.currentUser;if(!me)throw new Error('LOGIN_REQUIRED');
+ if(!targetUid||targetUid===me.uid)throw new Error('INVALID_TARGET');
+ const now=Date.now();
+ const updates={};
+ if(following){updates[`users/${me.uid}/following/${targetUid}`]={createdAt:now};updates[`users/${targetUid}/followers/${me.uid}`]={createdAt:now};}
+ else{updates[`users/${me.uid}/following/${targetUid}`]=null;updates[`users/${targetUid}/followers/${me.uid}`]=null;}
+ await fb.update(fb.ref(fb.database),updates);
+}
+async function remoteFollowState(targetUid){
+ const fb=window.likepeFirebase,me=fb?.auth.currentUser;if(!me||!targetUid)return {following:false,followers:0,followingCount:0};
+ const [mine,theirs,followingSnap]=await Promise.all([
+  fb.get(fb.ref(fb.database,`users/${me.uid}/following/${targetUid}`)),
+  fb.get(fb.ref(fb.database,`users/${targetUid}/followers`)),
+  fb.get(fb.ref(fb.database,`users/${targetUid}/following`))
+ ]);
+ return {following:mine.exists(),followers:theirs.exists()?Object.keys(theirs.val()||{}).length:0,followingCount:followingSnap.exists()?Object.keys(followingSnap.val()||{}).length:0};
+}
 function uploadForm(){
  if(!current){authForm('register');return}
  modal(`<div class="creator-screen">
@@ -1136,9 +1170,22 @@ function uploadForm(){
   if(!selectedFile)return say('Primero graba o selecciona un video.');
   const filters=filterValues(),u=user();
   try{
-   await saveVideo({id:crypto.randomUUID(),owner:current,displayName:u.displayName,caption:$('caption').value.trim(),category:$('videoCategory').value,name:selectedFile.name,type:selectedFile.type,blob:selectedFile,created:Date.now(),featured:false,filters,muted:false});
-   stopCamera();if(previewUrl)URL.revokeObjectURL(previewUrl);closeModal();showView('feed');refresh();say('¡Video publicado en este dispositivo!');
-  }catch(e){say('No se pudo guardar el video. Comprueba el espacio disponible.')}
+   const fb=window.likepeFirebase,me=fb?.auth.currentUser;
+   if(!fb||!me)throw new Error('LOGIN_REQUIRED');
+   const profileSnap=await fb.get(fb.ref(fb.database,`users/${me.uid}/profile`));
+   if(!profileSnap.exists())throw new Error('PROFILE_MISSING');
+   const cloudProfile=profileSnap.val();
+   const postRef=fb.push(fb.ref(fb.database,'videos'));
+   const safeName=String(selectedFile.name||'video').replace(/[^a-zA-Z0-9._-]/g,'_');
+   const path=`videos/${me.uid}/${postRef.key}_${safeName}`;
+   const fileRef=fb.storageRef(fb.storage,path);
+   await fb.uploadBytes(fileRef,selectedFile,{contentType:selectedFile.type||'video/mp4'});
+   const downloadURL=await fb.getDownloadURL(fileRef);
+   const post={id:postRef.key,ownerUid:me.uid,owner:cloudProfile.username,displayName:cloudProfile.displayName||cloudProfile.username,caption:$('caption').value.trim(),category:$('videoCategory').value,name:selectedFile.name,type:selectedFile.type,storagePath:path,videoURL:downloadURL,created:Date.now(),featured:false,filters,muted:false};
+   await fb.set(postRef,post);
+   await saveVideo({...post,blob:selectedFile});
+   stopCamera();if(previewUrl)URL.revokeObjectURL(previewUrl);closeModal();showView('feed');refresh();say('¡Video publicado y guardado en la nube!');
+  }catch(e){console.error('LIKEPE cloud video publish:',e);say(e.code==='storage/unauthorized'?'Firebase Storage no permite subir videos. Hay que configurar sus reglas.':e.message==='LOGIN_REQUIRED'?'Inicia sesión para publicar.':'No se pudo publicar en la nube. Revisa Firebase Storage y sus reglas.');}
  };
  startCamera();
 }
@@ -1293,16 +1340,23 @@ function showPrestigeDetails(username){const data=getMonthlyPrestige(username),r
 
 async function renderProfile(){
  const host=$('profile'),signed=user();
- const target=profileTarget||current;const users=JSON.parse(localStorage.getItem('likepe-users')||'{}');const u=target===current?signed:(users[target]||{username:target,displayName:target});
+ const target=profileTarget||current;const users=JSON.parse(localStorage.getItem('likepe-users')||'{}');let u=target===current?signed:(users[target]||{username:target,displayName:target});
  if(!u){host.innerHTML='<div class="empty">Inicia sesión para ver tu perfil.<br><button class="primary" onclick="authForm(\'login\')">Iniciar sesión</button></div>';return}
- const mine=(await allVideos()).filter(v=>v.owner===target);
+ let remoteUid=null,remotePosts=[];
+ try{if(target!==current){const remote=await remoteProfileByUsername(target);if(remote){u={...u,...remote};remoteUid=remote.uid;}}else remoteUid=window.likepeFirebase?.auth.currentUser?.uid||null;
+  if(remoteUid)remotePosts=await remoteVideosByOwner(remoteUid);
+ }catch(err){console.warn('No se pudieron cargar publicaciones/perfil remoto',err)}
+ const localMine=(await allVideos()).filter(v=>v.owner===target);
+ const mine=[...remotePosts.filter(rv=>rv.videoURL),...localMine.filter(lv=>!remotePosts.some(rv=>rv.id===lv.id))].sort((a,b)=>(Number(b.created)||0)-(Number(a.created)||0));
+ let remoteSocial={following:false,followers:0,followingCount:0};
+ try{if(remoteUid)remoteSocial=await remoteFollowState(remoteUid)}catch(err){console.warn('No se pudo cargar seguimiento',err)}
  let following=[];try{following=JSON.parse(localStorage.getItem('likepe-following')||'[]')}catch(_){}
  let likedVideos=[];try{likedVideos=JSON.parse(localStorage.getItem('likepe-liked-videos')||'[]')}catch(_){}
  let likes={};try{likes=JSON.parse(localStorage.getItem('likepe-likes')||'{}')}catch(_){}
  const totalLikes=mine.reduce((sum,v)=>sum+Number(likes[v.id]||0),0);
  let tab='grid';
  const tileMarkup=(items)=>items.map(v=>{
-   const url=URL.createObjectURL(v.blob);objectUrls.push(url);
+   const url=v.videoURL|| (v.blob?(URL.createObjectURL(v.blob)):'');if(url&&v.blob)objectUrls.push(url);
    const count=Number(likes[v.id]||0);
    let viewCounts={};try{viewCounts=JSON.parse(localStorage.getItem('likepe-views')||'{}')}catch(_){}
    const views=Number(viewCounts[v.id]||v.views||0);
@@ -1315,20 +1369,22 @@ async function renderProfile(){
    if(tab==='liked')items=mine.filter(v=>likedVideos.includes(v.id));
    grid.classList.toggle('profile-list-view',tab==='list');
    grid.innerHTML=tileMarkup(items)||(tab==='liked'?'<div class="profile-empty">Todavía no has dado Me gusta a videos de este perfil.</div>':tab==='featured'?'<div class="profile-empty">Todavía no tienes videos destacados.</div>':'<div class="profile-empty">Todavía no has publicado videos. Pulsa el botón + de abajo para publicar el primero.</div>');
-   grid.querySelectorAll('[data-open-video]').forEach(btn=>btn.onclick=()=>{showView('feed');setTimeout(()=>{const post=[...document.querySelectorAll('#feed .post')].find(x=>x.dataset.videoId===btn.dataset.openVideo);post?.scrollIntoView({behavior:'smooth',block:'start'});},120)});
+   grid.querySelectorAll('[data-open-video]').forEach(btn=>btn.onclick=()=>{const item=items.find(x=>String(x.id)===btn.dataset.openVideo);if(item?.videoURL){modal(`<div class="modalhead"><h2>Video de @${esc(item.owner||u.username)}</h2><button class="close" onclick="closeModal()">✕</button></div><video src="${esc(item.videoURL)}" controls playsinline autoplay style="width:100%;max-height:70vh;background:#000;border-radius:14px"></video><p>${esc(item.caption||'')}</p>`);return;}showView('feed');setTimeout(()=>{const post=[...document.querySelectorAll('#feed .post')].find(x=>x.dataset.videoId===btn.dataset.openVideo);post?.scrollIntoView({behavior:'smooth',block:'start'});},120)});
  };
  const prestige=getMonthlyPrestige(target),rank=prestigeRank(prestige.spent),nextRank=LIKEPE_PRESTIGE_RANKS[rank.index+1];
  const prestigeProgress=nextRank?Math.max(0,Math.min(100,(prestige.spent-rank.min)/(nextRank.min-rank.min)*100)):100;
  const prestigeEnd=new Date();prestigeEnd.setMonth(prestigeEnd.getMonth()+1,0);
  host.innerHTML=`<div class="profile-page">
  <div class="profile-heading">${avatarMarkup(u,'profile-avatar')}<div class="profile-heading-copy"><h1>${esc(u.displayName||u.username)}</h1><div class="profile-handle">@${esc(u.username)}</div></div><button class="prestige-side" type="button" data-prestige-open aria-label="Ver prestigio ${rank.name}"><span class="dragon-emblem rank-${rank.index}"></span><strong>${rank.name}</strong></button></div>
- <div class="profile-stats"><div><b>${following.length}</b><span>Siguiendo</span></div><div><b>—</b><span>Seguidores</span></div><div><b>${totalLikes}</b><span>Me gusta</span></div></div>
+ <div class="profile-stats"><div><b>${target===current?remoteSocial.followingCount:remoteSocial.followingCount}</b><span>Siguiendo</span></div><div><b>${remoteSocial.followers}</b><span>Seguidores</span></div><div><b>${totalLikes}</b><span>Me gusta</span></div></div>
  <p class="profile-bio">${esc(u.bio||'¡Bienvenidos a mi perfil de LIKEPE! 🇵🇪')}</p>
- ${target===current?'<div class="profile-actions"><button class="profile-action-primary" onclick="profilePhotoForm()">Editar perfil</button></div>':'<div class="profile-actions"><button class="profile-action-primary" onclick="profileTarget=null;showView(\'feed\')">Volver</button></div>'}
+ ${target===current?'<div class="profile-actions"><button class="profile-action-primary" onclick="profilePhotoForm()">Editar perfil</button></div>':`<div class="profile-actions"><button class="profile-action-primary" id="profileFollowBtn">${remoteSocial.following?'✓ Siguiendo':'＋ Seguir'}</button><button class="smallbtn" onclick="profileTarget=null;showView('feed')">Volver</button></div>`}
  <button class="prestige-card" type="button" data-prestige-open aria-label="Ver detalles del prestigio"><span class="dragon-emblem rank-${rank.index}"></span><span><span class="prestige-kicker">RANGO DE PRESTIGIO</span><span class="prestige-name">${rank.name}</span></span><span class="prestige-count">Monedas gastadas<b>${prestige.spent.toLocaleString('es-PE')}</b><span class="prestige-progress"><span style="width:${prestigeProgress}%"></span></span><span class="prestige-period">Vigencia: hasta ${prestigeEnd.toLocaleDateString('es-PE',{day:'2-digit',month:'short'})} · reinicio mensual</span></span></button>
  <div class="profile-content-tabs" role="tablist" aria-label="Contenido del perfil"><button class="selected" type="button" data-profile-tab="grid" aria-label="Cuadrícula de videos" title="Videos">▦</button><button type="button" data-profile-tab="list" aria-label="Vista en lista" title="Vista en lista">▣</button><button type="button" data-profile-tab="featured" aria-label="Videos destacados" title="Destacados">▤</button><button type="button" data-profile-tab="liked" aria-label="Videos que me gustan" title="Me gusta">♡</button></div>
  <div class="profile-video-grid"></div>
- <p class="profile-sync-note">Los seguidores compartidos entre dispositivos se activarán al conectar Firebase.</p></div>`;
+ <p class="profile-sync-note">Publicaciones y seguimiento sincronizados con Firebase cuando el creador haya publicado desde la versión conectada.</p></div>`;
+ const profileFollowBtn=host.querySelector('#profileFollowBtn');
+ if(profileFollowBtn&&remoteUid){profileFollowBtn.onclick=async()=>{try{await followRemoteUser(remoteUid,!remoteSocial.following);remoteSocial=await remoteFollowState(remoteUid);profileFollowBtn.textContent=remoteSocial.following?'✓ Siguiendo':'＋ Seguir';host.querySelector('.profile-stats').innerHTML=`<div><b>${remoteSocial.followingCount}</b><span>Siguiendo</span></div><div><b>${remoteSocial.followers}</b><span>Seguidores</span></div><div><b>${totalLikes}</b><span>Me gusta</span></div>`;say(remoteSocial.following?`Ahora sigues a @${u.username}`:`Dejaste de seguir a @${u.username}`)}catch(err){console.error('Follow Firebase:',err);say(err.message==='LOGIN_REQUIRED'?'Inicia sesión para seguir personas.':'Firebase rechazó el seguimiento. Revisa las reglas de users/followers y users/following.')}}}
  host.querySelectorAll('[data-prestige-open]').forEach(button=>button.addEventListener('click',()=>showPrestigeDetails(target)));
  host.querySelectorAll('[data-profile-tab]').forEach(button=>button.addEventListener('click',()=>{
    tab=button.dataset.profileTab;
@@ -1646,4 +1702,11 @@ function theme(t){document.body.classList.toggle('light',t==='light');$('darkBtn
 .video-view-count { pointer-events:none; }
 </style>
 
+
+<style>
+/* LIKEPE cloud profile actions */
+.profile-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.profile-actions #profileFollowBtn{min-width:170px}
+.profile-actions #profileFollowBtn:disabled{opacity:.7}
+</style>
 </body></html>
