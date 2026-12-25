@@ -1101,7 +1101,7 @@ function uploadForm(){
   <input id="creatorGalleryInput" type="file" accept="video/*" hidden>
   <input id="creatorCameraInput" type="file" accept="video/*" capture="environment" hidden>
   <div id="creatorEditor" class="creator-editor hidden">
-   <div class="creator-editor-head"><b>Editar video</b><button type="button" id="creatorBack">Volver a cámara</button></div>
+   <div class="creator-editor-head"><b>Editar video</b><div class="creator-editor-actions"><button type="button" id="creatorChooseAnother">🖼️ Cambiar video</button><button type="button" id="creatorBack">Volver a cámara</button></div></div>
    <video id="creatorPreview" controls playsinline></video>
    <div class="filter-label">Filtros</div>
    <div class="filter-presets"><button type="button" data-filter="original" class="selected">Original</button><button type="button" data-filter="vivid">Vivo</button><button type="button" data-filter="warm">Cálido</button><button type="button" data-filter="mono">B/N</button><button type="button" data-filter="soft">Suave</button></div>
@@ -1154,6 +1154,7 @@ function uploadForm(){
  $('creatorClose').onclick=()=>{stopCamera();if(previewUrl)URL.revokeObjectURL(previewUrl);closeModal()};
  $('creatorHelp').onclick=()=>say('Graba con la cámara o selecciona un video de tu galería.');
  $('creatorGallery').onclick=() => gallery.click();
+ $('creatorChooseAnother').onclick=()=>gallery.click();
  $('creatorNativeCamera').onclick=()=>cameraInput.click();
  $('creatorCreateMode').onclick=()=>gallery.click();
  $('creatorCameraMode').onclick=()=>startCamera();
@@ -1720,5 +1721,22 @@ function theme(t){document.body.classList.toggle('light',t==='light');$('darkBtn
 .profile-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
 .profile-actions #profileFollowBtn{min-width:170px}
 .profile-actions #profileFollowBtn:disabled{opacity:.7}
+</style>
+<style id="likepe-upload-visibility-fix">
+/* FIX móvil: el creador debe quedar por encima de la navegación inferior */
+.modalback:has(.creator-screen){z-index:80!important}
+.modal:has(.creator-screen){position:relative!important;isolation:isolate}
+.creator-screen{min-height:100dvh;padding-bottom:calc(28px + env(safe-area-inset-bottom,0px) + 76px)!important}
+.creator-editor-head{gap:10px;flex-wrap:wrap}
+.creator-editor-actions{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}
+.creator-editor-actions button{border:0;background:#252936;color:#fff;border-radius:9px;padding:9px 10px;font-size:12px;font-weight:800}
+.creator-publish{position:sticky;bottom:0;z-index:5;margin-top:14px;margin-bottom:12px;box-shadow:0 -10px 24px #090a0f}
+@media(max-width:560px){
+ .modalback:has(.creator-screen){padding:0!important}
+ .modal:has(.creator-screen){height:100dvh!important;max-height:100dvh!important;overflow-y:auto!important}
+ .creator-screen{padding-left:14px!important;padding-right:14px!important}
+ .creator-editor{padding-bottom:18px!important}
+ .creator-publish{padding:17px!important;font-size:16px}
+}
 </style>
 </body></html>
