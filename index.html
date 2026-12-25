@@ -1202,16 +1202,42 @@ function uploadForm(){
     const postRef=fb.push(fb.ref(fb.database,'videos'));
     const safeName=String(selectedFile.name||'video').replace(/[^a-zA-Z0-9._-]/g,'_');
     const path=`videos/${me.uid}/${postRef.key}_${safeName}`;
-    const fileRef=fb.storageRef(fb.storage,path);
-    report('Conectado. Subiendo el video a Firebase Storage…');
-    await fb.uploadBytes(fileRef,selectedFile,{contentType:selectedFile.type||'video/mp4'});
-    report('Video subido. Guardando la publicación…');
-    const downloadURL=await fb.getDownloadURL(fileRef);
+    // Los videos se guardan en Supabase Storage; Firebase sigue gestionando
+    // las cuentas y el registro de publicaciones.
+    const supabaseUrl='https://lzegjxxmwmzimmkmbjot.supabase.co';
+    const supabasePublishableKey='sb_publishable_ArsnTPTjeiaV7uW3GGgtig_T8kskHLQ';
+    const encodedPath=path.split('/').map(encodeURIComponent).join('/');
+    const objectUrl=`${supabaseUrl}/storage/v1/object/likepe-videos/${encodedPath}`;
+    report(`Conectado. Subiendo ${(selectedFile.size/1024/1024).toFixed(1)} MB a Supabase Storage…`);
+    const uploadResponse=await fetch(objectUrl,{
+      method:'POST',
+      headers:{
+        apikey:supabasePublishableKey,
+        Authorization:`Bearer ${supabasePublishableKey}`,
+        'Content-Type':selectedFile.type||'video/mp4',
+        'x-upsert':'false'
+      },
+      body:selectedFile
+    });
+    if(!uploadResponse.ok){
+      const detail=await uploadResponse.text().catch(()=> '');
+      let reason=detail.slice(0,240);
+      try{
+        const parsed=JSON.parse(detail);
+        reason=parsed.message||parsed.error||parsed.error_description||reason;
+      }catch(_){}
+      const uploadError=new Error(reason||`Supabase respondió HTTP ${uploadResponse.status}`);
+      uploadError.code='SUPABASE_UPLOAD_FAILED';
+      uploadError.status=uploadResponse.status;
+      throw uploadError;
+    }
+    report('Video subido a Supabase. Guardando la publicación en LIKEPE…');
+    const downloadURL=`${supabaseUrl}/storage/v1/object/public/likepe-videos/${encodedPath}`;
     const post={id:postRef.key,ownerUid:me.uid,owner:cloudProfile.username,
       displayName:cloudProfile.displayName||cloudProfile.username,
       caption:$('caption').value.trim(),category:$('videoCategory').value,
-      name:selectedFile.name,type:selectedFile.type,storagePath:path,
-      videoURL:downloadURL,created:Date.now(),featured:false,
+      name:selectedFile.name,type:selectedFile.type,storagePath:`supabase:${path}`,
+      storageProvider:'supabase',videoURL:downloadURL,created:Date.now(),featured:false,
       filters:filterValues(),muted:false};
     await fb.set(postRef,post);
     await saveVideo({...post,blob:selectedFile});
@@ -1231,6 +1257,9 @@ function uploadForm(){
     else if(code==='storage/retry-limit-exceeded')message='La conexión falló repetidamente durante la subida. Comprueba tu internet e inténtalo otra vez.';
     else if(code==='database/permission-denied'||code==='PERMISSION_DENIED')message='Firebase Database rechazó guardar la publicación. Hay que revisar sus reglas.';
     else if(code==='storage/unknown')message='Firebase Storage tuvo un error. Revisa las reglas y el estado del almacenamiento.';
+    else if(code==='SUPABASE_UPLOAD_FAILED'){
+      message=`Supabase rechazó la subida (HTTP ${e.status||'?' }): ${e.message}. Comprueba que el bucket likepe-videos exista, sea público para lectura y tenga una política INSERT que permita subir archivos con la clave pública.`;
+    }
     else if(code==='auth/network-request-failed')message='No hay conexión con Firebase. Comprueba tus datos o Wi-Fi.';
     else if(e?.message)message+=` Detalle: ${e.message}`;
     report(message+(code?` (Código: ${code})`:''),'error');
