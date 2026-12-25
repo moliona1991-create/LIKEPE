@@ -701,6 +701,55 @@ body{min-height:100dvh;padding-top:env(safe-area-inset-top, 0px);padding-bottom:
 .people-result-info{min-width:0;flex:1}
 .people-result-info small{display:block;color:var(--muted);margin-top:3px}
 .people-empty{padding:18px;text-align:center;color:var(--muted)}
+
+/* LIKEPE PRESTIGIO WOW · insignias diferenciadas y acabado premium */
+.likepe-prestige-showcase{position:relative;isolation:isolate;border:1px solid #b98cff;background:radial-gradient(ellipse at 50% -8%,#a855f755,transparent 48%),radial-gradient(ellipse at 100% 100%,#f5c54216,transparent 45%),linear-gradient(155deg,#1b1230 0%,#0b0d18 62%,#21132f 100%);box-shadow:0 12px 34px #0008,0 0 26px #8b5cf744,inset 0 0 24px #a855f71c}
+.likepe-prestige-showcase:before{content:"";position:absolute;inset:5px;border:1px solid #ffffff12;border-radius:15px;pointer-events:none;z-index:-1}
+.prestige-showcase-head{gap:14px;padding:2px 2px 15px}
+.prestige-crown{width:54px;height:54px;flex-basis:54px;border:1px solid #ffe49b88;border-radius:17px;font-size:36px;background:radial-gradient(circle at 30% 20%,#fff3bd,#bd852b 42%,#38204f 82%);box-shadow:0 0 18px #f5c54288,inset 0 0 12px #fff5c455}
+.prestige-showcase-head h2{font-weight:1000;letter-spacing:.25px;text-shadow:0 0 14px #f5c54255}
+.prestige-showcase-head p{font-size:12px;letter-spacing:.2px}
+.prestige-showcase-list{gap:9px;margin-top:14px;counter-reset:prestige-rank}
+.prestige-showcase-row{counter-increment:prestige-rank;position:relative;overflow:hidden;min-height:66px;padding:9px 12px 9px 10px;gap:12px;border-radius:15px;border-color:color-mix(in srgb,currentColor 58%,transparent);background:linear-gradient(105deg,color-mix(in srgb,currentColor 15%,#11121d),#11121deF 58%,color-mix(in srgb,currentColor 10%,#151322));box-shadow:inset 0 1px 0 #ffffff18,inset 0 -8px 18px #0003,0 5px 12px #0003;transition:transform .18s ease,border-color .18s ease,filter .18s ease}
+.prestige-showcase-row:after{content:"";position:absolute;right:-26px;top:-38px;width:112px;height:112px;border:1px solid currentColor;border-radius:50%;opacity:.13;box-shadow:0 0 0 9px currentColor,0 0 0 18px currentColor;pointer-events:none}
+.prestige-showcase-emblem{position:relative;z-index:1;width:48px;height:48px;flex-basis:48px;border:2px solid currentColor;border-radius:15px;font-size:27px;background:radial-gradient(circle at 28% 18%,#fff9,transparent 38%),linear-gradient(145deg,color-mix(in srgb,currentColor 48%,#202033),#11121d 72%);box-shadow:inset 0 2px 5px #fff5,inset 0 -5px 9px #0008,0 0 14px color-mix(in srgb,currentColor 75%,transparent);text-shadow:0 2px 5px #000,0 0 10px currentColor}
+.prestige-showcase-copy{position:relative;z-index:1;gap:4px}
+.prestige-showcase-copy b{font-size:14px;letter-spacing:.45px;text-shadow:0 1px 8px currentColor}
+.prestige-showcase-copy small{font-size:11px;letter-spacing:.15px;color:#e4dced}
+.prestige-showcase-row:nth-child(1){color:#d6e0f1;border-color:#aab8ce}
+.prestige-showcase-row:nth-child(2){color:#ffc45d;border-color:#d99b35}
+.prestige-showcase-row:nth-child(3){color:#76c5ff;border-color:#4c9be5}
+.prestige-showcase-row:nth-child(4){color:#e5f3ff;border-color:#b8d8f3}
+.prestige-showcase-row:nth-child(5){color:#ffdb69;border-color:#e9b93d}
+.prestige-showcase-row:nth-child(6){color:#ff777e;border-color:#d94350}
+.prestige-showcase-row:nth-child(7){color:#d69aff;border-color:#a45bdf}
+.prestige-showcase-row:nth-child(8){color:#8ceaff;border-color:#42b9ed}
+.prestige-showcase-row:nth-child(9){color:#ffe7a0;border-color:#e9c65c}
+.prestige-showcase-row:nth-child(10){color:#fff0a8;border-color:#f6d36b;background:linear-gradient(105deg,#552b8c99,#171322 52%,#70501b66);box-shadow:0 0 22px #f5c54255,inset 0 0 18px #a855f733}
+.prestige-showcase-row:nth-child(10) .prestige-showcase-emblem{width:52px;height:52px;flex-basis:52px;border-radius:17px;font-size:31px;background:radial-gradient(circle at 28% 18%,#fff,#ffe38a 28%,#a56b21 54%,#52247c 85%);box-shadow:inset 0 2px 8px #fff9,0 0 18px #f5c542cc,0 0 28px #a855f777}
+.prestige-showcase-note{font-size:11px;color:#e0d4ee;line-height:1.55}
+/* El emblema de perfil conserva la ilustración original, con tono propio por rango. */
+.dragon-emblem.rank-1{filter:hue-rotate(12deg) saturate(.85) drop-shadow(0 0 13px #d99b35);}
+.dragon-emblem.rank-2{filter:hue-rotate(185deg) saturate(1.15) drop-shadow(0 0 13px #4c9be5);}
+.dragon-emblem.rank-3{filter:grayscale(.8) brightness(1.35) drop-shadow(0 0 14px #d9edff);}
+.dragon-emblem.rank-4{filter:hue-rotate(28deg) saturate(1.4) drop-shadow(0 0 15px #e9b93d);}
+.dragon-emblem.rank-5{filter:hue-rotate(315deg) saturate(1.45) drop-shadow(0 0 15px #ed4b55);}
+.dragon-emblem.rank-6{filter:hue-rotate(245deg) saturate(1.45) drop-shadow(0 0 16px #b45be8);}
+.dragon-emblem.rank-7{filter:hue-rotate(155deg) saturate(1.5) drop-shadow(0 0 17px #42c9f4);}
+.dragon-emblem.rank-8{filter:sepia(.65) saturate(1.7) brightness(1.18) drop-shadow(0 0 18px #f5c542);}
+.dragon-emblem.rank-9{animation:prestigeSupremeAura 2.4s ease-in-out infinite alternate;}
+.prestige-side .dragon-emblem{width:78px;height:78px;filter:drop-shadow(0 0 12px #a855f7);animation:prestigeBadgeFloat 3.2s ease-in-out infinite}
+.prestige-side strong{max-width:100%;padding:3px 7px;border:1px solid #a855f766;border-radius:999px;background:linear-gradient(90deg,#29163f,#171323);font-size:9px;letter-spacing:.45px}
+.prestige-card{border-color:#c084fc88;background:radial-gradient(circle at 12% 50%,#a855f744,transparent 48%),radial-gradient(circle at 100% 0%,#f5c54218,transparent 42%),linear-gradient(110deg,#211331,#10121d 70%,#2b1a3c);box-shadow:0 0 22px #a855f744,inset 0 0 18px #f5c5420d}
+.prestige-card .dragon-emblem{filter:drop-shadow(0 0 12px #c084fc);}
+.prestige-name{text-transform:uppercase;letter-spacing:.35px}
+.prestige-progress{height:9px;border:1px solid #ffffff24;background:#090a12}
+.prestige-progress span{background:linear-gradient(90deg,#7c3aed,#c084fc,#f5c542);box-shadow:0 0 12px #f5c542aa}
+@keyframes prestigeBadgeFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+@keyframes prestigeSupremeAura{from{filter:drop-shadow(0 0 12px #f5c542)}to{filter:drop-shadow(0 0 24px #f5c542) drop-shadow(0 0 12px #a855f7)}}
+@media(max-width:560px){.likepe-prestige-showcase{padding:13px;border-radius:17px}.prestige-showcase-row{min-height:62px;padding:8px 9px;gap:10px}.prestige-showcase-emblem{width:44px;height:44px;flex-basis:44px}.prestige-showcase-copy b{font-size:13px}.prestige-showcase-copy small{font-size:10px}.prestige-showcase-row:nth-child(10) .prestige-showcase-emblem{width:48px;height:48px;flex-basis:48px}}
+@media(prefers-reduced-motion:reduce){.prestige-side .dragon-emblem,.dragon-emblem.rank-9{animation:none!important}.prestige-showcase-row{transition:none!important}}
+
 </style>
 
 <style id="likepe-author-top-right-fix">
