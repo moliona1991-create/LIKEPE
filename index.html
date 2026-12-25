@@ -937,29 +937,13 @@ body{min-height:100dvh;padding-top:env(safe-area-inset-top, 0px);padding-bottom:
 .likepe-audio-unlocked .first-audio-prompt{display:none!important}
 .video-stage{position:relative}
 </style>
-
-<style id="likepe-dragon-game">
-.dragon-hero{background:radial-gradient(circle at 50% 25%,#8b5cf655,transparent 42%),linear-gradient(145deg,#17152d,#101522 70%,#26133c);border:1px solid #7556b8;border-radius:20px;padding:18px;color:#fff;overflow:hidden}
-.dragon-stage{display:grid;place-items:center;min-height:190px;background:radial-gradient(circle,#8b5cf633,transparent 65%)}
-.dragon-avatar{font-size:100px;filter:drop-shadow(0 0 22px #b78cff);animation:dragonFloat 2.4s ease-in-out infinite}
-@keyframes dragonFloat{50%{transform:translateY(-10px) scale(1.04)}}
-.dragon-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:12px 0}
-.dragon-stat{background:#ffffff12;border:1px solid #ffffff20;border-radius:12px;padding:10px}
-.dragon-stat b{display:block;font-size:18px}.dragon-stat small{color:#d8d1ec}
-.dragon-bar{height:9px;border-radius:99px;background:#ffffff25;overflow:hidden;margin-top:6px}.dragon-bar i{display:block;height:100%;background:linear-gradient(90deg,#22d3ee,#a78bfa,#f0abfc);border-radius:99px}
-.dragon-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.dragon-actions button{flex:1 1 130px}
-.dragon-ranks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.dragon-rank{border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:10px;font-size:12px}
-.dragon-rank.current{border-color:#a78bfa;background:#6d28d922;box-shadow:0 0 0 1px #a78bfa55}
-.dragon-note{font-size:12px;color:var(--muted);line-height:1.5}
-@media(max-width:560px){.dragon-hero{margin:12px}.dragon-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
-</style>
 </head>
 <body>
 <div class="app">
 <aside class="sidebar">
  <div class="brand">LIKE<span>PE</span><div class="tag">EL PERÚ ESTÁ AQUÍ</div></div>
- <nav class="nav"><button class="active" data-view="feed">⌂ <span class="txt">Inicio</span></button><button data-view="explore">⌕ <span class="txt">Explorar</span></button><button data-view="following">♧ <span class="txt">Siguiendo</span></button><button data-view="live">🔴 <span class="txt">LIKEPE Live</span></button><button data-view="gaming">🎮 <span class="txt">LIKEPE Gaming</span></button><button data-view="dragon">🐉 <span class="txt">Mi Dragón</span></button><button data-view="profile">♙ <span class="txt">Mi perfil</span></button><button data-view="store">🛒 <span class="txt">Tienda</span></button></nav>
+ <nav class="nav"><button class="active" data-view="feed">⌂ <span class="txt">Inicio</span></button><button data-view="explore">⌕ <span class="txt">Explorar</span></button><button data-view="following">♧ <span class="txt">Siguiendo</span></button><button data-view="live">🔴 <span class="txt">LIKEPE Live</span></button><button data-view="gaming">🎮 <span class="txt">LIKEPE Gaming</span></button>
+<button data-view="dragon">🐉 <span class="txt">Mi Dragón</span></button><button data-view="profile">♙ <span class="txt">Mi perfil</span></button><button data-view="store">🛒 <span class="txt">Tienda</span></button></nav>
  <button class="create" id="openUpload">＋ <span class="txt">Subir video</span></button>
 </aside>
 <main>
@@ -1013,6 +997,7 @@ body{min-height:100dvh;padding-top:env(safe-area-inset-top, 0px);padding-bottom:
   <button data-view="explore">⌕　Explorar</button>
   <button data-view="following">♧　Siguiendo</button>
   <button data-view="gaming">🎮　LIKEPE Gaming</button>
+  <button data-view="dragon">🐉　Mi Dragón</button>
   <button data-view="profile">♙　Mi perfil</button>
   <button data-view="store">🛒　Tienda de regalos</button>
   <button id="menuUpload">＋　Subir video</button>
@@ -1580,44 +1565,57 @@ async function renderPeopleSearch(){
 }
 
 
-const DRAGON_STAGES=['Bebé','Aprendiz','Joven','Guerrero','Guardián','Élite','Épico','Legendario','Mítico','Celestial'];
-function dragonData(){try{return JSON.parse(localStorage.getItem('likepe-my-dragon')||'null')||{name:'Chispa',stage:0,energy:100,life:100,attack:10,defense:8,xp:0,wins:0}}catch(_){return {name:'Chispa',stage:0,energy:100,life:100,attack:10,defense:8,xp:0,wins:0}}}
-function saveDragon(d){localStorage.setItem('likepe-my-dragon',JSON.stringify(d))}
+// MI DRAGÓN LIKEPE — minijuego local de cuidado, evolución y combate de práctica.
+const DRAGON_KEY='likepe-my-dragon-v1';
+const DRAGON_STAGES=[
+ {name:'Bebé',need:0,attack:8,defense:8,hp:60,energy:60},
+ {name:'Aprendiz',need:30,attack:14,defense:12,hp:80,energy:70},
+ {name:'Joven',need:80,attack:22,defense:18,hp:100,energy:80},
+ {name:'Guerrero',need:150,attack:32,defense:27,hp:125,energy:90},
+ {name:'Guardián',need:250,attack:44,defense:40,hp:150,energy:100},
+ {name:'Élite',need:380,attack:60,defense:52,hp:180,energy:110},
+ {name:'Épico',need:540,attack:78,defense:68,hp:215,energy:120},
+ {name:'Legendario',need:730,attack:100,defense:88,hp:255,energy:130},
+ {name:'Mítico',need:950,attack:128,defense:112,hp:300,energy:145},
+ {name:'Celestial',need:1200,attack:165,defense:145,hp:360,energy:160}
+];
+function dragonLoad(){try{return JSON.parse(localStorage.getItem(DRAGON_KEY))||{name:'Chispa',xp:0,energy:60,hunger:75,happiness:80,wins:0,losses:0};}catch(e){return {name:'Chispa',xp:0,energy:60,hunger:75,happiness:80,wins:0,losses:0};}}
+function dragonSave(d){localStorage.setItem(DRAGON_KEY,JSON.stringify(d));}
+function dragonStage(d){let n=0;DRAGON_STAGES.forEach((st,i)=>{if(d.xp>=st.need)n=i;});return n;}
 function renderDragon(){
- const host=$('dragon');if(!host)return;const d=dragonData(),stage=d.stage||0;
- const thresholds=[0,20,50,90,140,200,270,350,450,600];
- const next=stage<9?thresholds[stage+1]:thresholds[9],prev=thresholds[stage]||0;
- const pct=stage===9?100:Math.max(0,Math.min(100,((d.xp-prev)/(next-prev))*100));
- host.innerHTML=`<div class="dragon-hero">
- <div style="font-size:11px;letter-spacing:2px;color:#d6c4ff;font-weight:900">LIKEPE · JUEGO DE CRIANZA Y BATALLAS</div>
- <h2 style="font-size:27px;margin:7px 0">🐉 Mi Dragón</h2>
- <p style="color:#e7defb;margin:0">Cuídalo, entrénalo y llévalo hasta su evolución Celestial.</p>
- <div class="dragon-stage"><div class="dragon-avatar" aria-label="Dragón bebé">🐉</div></div>
- <div style="text-align:center"><h2 style="margin:0">${esc(d.name||'Chispa')}</h2><b style="color:#e9c7ff">${DRAGON_STAGES[stage]}</b></div>
- <div class="dragon-stats">
- <div class="dragon-stat">⚡ <small>Energía</small><b>${d.energy}/100</b><div class="dragon-bar"><i style="width:${d.energy}%"></i></div></div>
- <div class="dragon-stat">❤️ <small>Vida</small><b>${d.life}/100</b><div class="dragon-bar"><i style="width:${d.life}%"></i></div></div>
- <div class="dragon-stat">⚔️ <small>Ataque</small><b>${d.attack}</b></div>
- <div class="dragon-stat">🛡️ <small>Defensa</small><b>${d.defense}</b></div></div>
- <div class="dragon-note">Experiencia: ${d.xp} XP ${stage<9?`· Próxima evolución: ${Math.max(0,next-d.xp)} XP`:'· ¡Has alcanzado la etapa máxima!'}</div>
- <div class="dragon-bar"><i style="width:${pct}%"></i></div>
- <div class="dragon-actions">
- <button class="primary" id="dragonFeed">🍖 Alimentar</button>
- <button class="smallbtn" id="dragonTrain">🏋️ Entrenar</button>
- <button class="smallbtn" id="dragonRest">💤 Descansar</button>
- <button class="smallbtn" id="dragonBattle">⚔️ Batalla de práctica</button>
- </div></div>
- <div class="panel"><h3>🏆 Las 10 etapas</h3><div class="dragon-ranks">${DRAGON_STAGES.map((n,i)=>`<div class="dragon-rank ${i===stage?'current':''}">${i+1}. ${n} ${i<stage?'✓':i===stage?'· ACTUAL':''}</div>`).join('')}</div></div>
- <div class="panel"><h3>🥇 Récord de batallas</h3><p>Victorias: <b>${d.wins||0}</b></p><p class="dragon-note">Esta primera versión incluye progreso local y batallas de práctica contra un rival automático. Las batallas reales entre usuarios y la sincronización en línea requieren conectar y probar el sistema multijugador y la base de datos.</p></div>`;
- const act=(id,fn)=>{const b=$(id);if(b)b.onclick=()=>{const data=dragonData();fn(data);saveDragon(data);renderDragon()}};
- act('dragonFeed',x=>{x.energy=Math.min(100,x.energy+22);x.life=Math.min(100,x.life+8);x.xp+=5;say('¡Ñam! Tu dragón recuperó energía y ganó 5 XP.')});
- act('dragonTrain',x=>{if(x.energy<15){say('Necesita energía. Déjalo descansar.');return}x.energy-=15;x.attack+=2;x.defense+=1;x.xp+=12;say('¡Entrenamiento completado! Ataque y defensa aumentaron.')});
- act('dragonRest',x=>{x.energy=Math.min(100,x.energy+35);x.life=Math.min(100,x.life+15);say('Tu dragón descansó y recuperó fuerzas.')});
- act('dragonBattle',x=>{if(x.energy<20){say('Necesita al menos 20 de energía para combatir.');return}x.energy-=20;const power=x.attack+x.defense+Math.floor(Math.random()*15),enemy=18+stage*8+Math.floor(Math.random()*15);if(power>=enemy){x.wins=(x.wins||0)+1;x.xp+=20;x.life=Math.max(1,x.life-8);say('¡Victoria! Ganaste 20 XP.')}else{x.life=Math.max(1,x.life-18);say('Tu dragón perdió esta práctica. ¡Entrénalo y vuelve!')}});
- if(stage<9&&d.xp>=thresholds[stage+1]){d.stage=stage+1;d.attack+=8;d.defense+=7;d.life=100;d.energy=100;saveDragon(d);say('✨ ¡Evolucionó a '+DRAGON_STAGES[d.stage]+'!');renderDragon()}
+ const host=$('dragon');if(!host)return;const d=dragonLoad(),n=dragonStage(d),st=DRAGON_STAGES[n],next=DRAGON_STAGES[n+1];
+ const pct=(v)=>Math.max(0,Math.min(100,v));
+ host.innerHTML=`<div class="panel" style="background:radial-gradient(circle at 50% 0%,#6337a866,transparent 55%),linear-gradient(145deg,#171326,#111722);border:1px solid #8055bd;color:#fff">
+ <div style="text-align:center;font-size:12px;letter-spacing:2px;color:#d9b8ff;font-weight:900">LIKEPE · CRIATURA LEGENDARIA</div>
+ <h2 style="text-align:center;font-size:27px;margin:8px 0">🐉 Mi Dragón</h2>
+ <div style="text-align:center;font-size:100px;line-height:1.35;filter:drop-shadow(0 0 18px #a855f7)" aria-label="Dragón">🐲</div>
+ <div style="text-align:center"><h2 style="margin:0">${d.name}</h2><div style="color:#e2c5ff;font-weight:900">${st.name.toUpperCase()} · ETAPA ${n+1}/10</div></div>
+ <div class="field"><label>Nombre de tu dragón</label><input id="dragonName" maxlength="18" value="${String(d.name).replace(/["&<>]/g,'')}"><button class="smallbtn" id="dragonRename">Guardar nombre</button></div>
+ <div style="background:#ffffff12;border-radius:12px;padding:12px;margin:12px 0">
+ <div style="display:flex;justify-content:space-between"><b>⚡ Energía</b><b>${d.energy}/${st.energy}</b></div><div style="height:9px;background:#343044;border-radius:9px;overflow:hidden"><div style="height:100%;width:${pct(d.energy/st.energy*100)}%;background:#facc15"></div></div>
+ <div style="display:flex;justify-content:space-between;margin-top:10px"><b>🍖 Hambre saciada</b><b>${d.hunger}%</b></div><div style="height:8px;background:#343044;border-radius:9px;overflow:hidden"><div style="height:100%;width:${pct(d.hunger)}%;background:#fb923c"></div></div>
+ <div style="display:flex;justify-content:space-between;margin-top:10px"><b>💜 Felicidad</b><b>${d.happiness}%</b></div><div style="height:8px;background:#343044;border-radius:9px;overflow:hidden"><div style="height:100%;width:${pct(d.happiness)}%;background:#c084fc"></div></div></div>
+ <div class="season-ranks"><div class="rank">❤️ Vida<strong style="display:block;font-size:22px">${st.hp}</strong></div><div class="rank">⚔️ Ataque<strong style="display:block;font-size:22px">${st.attack}</strong></div><div class="rank">🛡️ Defensa<strong style="display:block;font-size:22px">${st.defense}</strong></div><div class="rank">🏆 Victorias<strong style="display:block;font-size:22px">${d.wins}</strong></div></div>
+ <h3 style="margin:18px 0 8px">Cuida y entrena a tu dragón</h3><div class="gift-grid">
+ <div class="gift-card"><span class="gift-icon">🍗</span><h3>Alimentar</h3><small>Recupera hambre y energía</small><button class="primary" data-dragon-action="feed">Alimentar</button></div>
+ <div class="gift-card"><span class="gift-icon">🎾</span><h3>Jugar</h3><small>Aumenta su felicidad</small><button class="primary" data-dragon-action="play">Jugar</button></div>
+ <div class="gift-card"><span class="gift-icon">⚔️</span><h3>Entrenar</h3><small>Gana experiencia</small><button class="primary" data-dragon-action="train">Entrenar</button></div>
+ <div class="gift-card"><span class="gift-icon">😴</span><h3>Descansar</h3><small>Recupera energía</small><button class="primary" data-dragon-action="rest">Descansar</button></div></div>
+ <div class="panel" style="margin-top:14px;background:#211b35;border-color:#8b5cf6"><h3>🥊 Arena de práctica</h3><p style="color:#ddd2f5">Enfrenta un rival automático para probar las habilidades de tu dragón. Las batallas entre usuarios se habilitarán cuando exista conexión multijugador.</p><button class="primary" id="dragonBattle" style="width:100%">⚡ Combatir contra rival</button><p id="dragonBattleResult" class="notice" style="color:#eee"></p></div>
+ <div class="season-box"><b>🌟 Progreso de evolución</b><p style="color:#ddd2f5">${next?`${d.xp} / ${next.need} XP · Faltan ${Math.max(0,next.need-d.xp)} XP para ${next.name}`:'¡Has alcanzado la etapa máxima Celestial!'}</p><div style="height:10px;background:#ffffff22;border-radius:9px;overflow:hidden"><div style="height:100%;width:${next?pct((d.xp-st.need)/(next.need-st.need)*100):100}%;background:linear-gradient(90deg,#a855f7,#facc15)"></div></div></div>
+ <p class="notice">Tu progreso se guarda en este navegador. Para competir entre distintos usuarios y dispositivos será necesario conectar el juego a la base de datos de LIKEPE.</p></div>`;
+ host.querySelector('#dragonRename').onclick=()=>{const name=host.querySelector('#dragonName').value.trim();if(!name){say('Escribe un nombre para tu dragón');return;}d.name=name.slice(0,18);dragonSave(d);renderDragon();say('¡Nombre guardado!');};
+ host.querySelectorAll('[data-dragon-action]').forEach(b=>b.onclick=()=>{const a=b.dataset.dragonAction;
+ if(a==='feed'){d.hunger=Math.min(100,d.hunger+28);d.energy=Math.min(st.energy,d.energy+12);d.xp+=5;}
+ if(a==='play'){d.happiness=Math.min(100,d.happiness+22);d.energy=Math.max(0,d.energy-8);d.xp+=8;}
+ if(a==='train'){if(d.energy<15){say('Necesita descansar antes de entrenar');return;}d.energy-=15;d.xp+=22;}
+ if(a==='rest'){d.energy=Math.min(st.energy,d.energy+30);d.happiness=Math.min(100,d.happiness+5);}
+ const before=dragonStage(dragonLoad());dragonSave(d);renderDragon();if(dragonStage(d)>before)say('🎉 ¡Tu dragón ha evolucionado a '+DRAGON_STAGES[dragonStage(d)].name+'!');else say('¡'+d.name+' está feliz!');
+ });
+ host.querySelector('#dragonBattle').onclick=()=>{if(d.energy<10){say('Necesita al menos 10 de energía');return;}d.energy-=10;const rival=DRAGON_STAGES[Math.max(0,Math.min(9,n+(Math.random()<.35?1:0)))];const score=st.attack+st.defense+Math.floor(Math.random()*35),enemy=rival.attack+rival.defense+Math.floor(Math.random()*35);const win=score>=enemy;if(win){d.wins++;d.xp+=18;}else{d.losses++;d.xp+=5;}dragonSave(d);renderDragon();host.querySelector('#dragonBattleResult').textContent=win?'🏆 ¡Victoria! Tu dragón ganó 18 XP.':'🛡️ El rival ganó esta vez. Tu dragón obtuvo 5 XP por participar.';};
 }
 
-function showView(v){if(v!=='profile')profileTarget=null;$('mobileMenu')?.classList.remove('open');if(v==='adult'){adultGate();return}document.querySelectorAll('video').forEach(video=>{video.pause();video.currentTime=video.currentTime});view=v;['feed','profile','explore','following','notifications','live','gaming','dragon','adult','store'].forEach(id=>$(id).classList.toggle('hidden',id!==v));document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===v));$('feedMenuDropdown')?.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===v));$('pageTitle').textContent=v==='profile'?'Perfil':v==='following'?'Amigos':v==='explore'?'Explorar':v==='store'?'Tienda LIKEPE 🛒':v==='notifications'?'Notificaciones':v==='live'?'LIKEPE Live 🔴':v==='gaming'?'LIKEPE Gaming 🎮':v==='dragon'?'Mi Dragón 🐉':'Para ti';if(v==='profile'){renderProfile();if(!profileTarget||profileTarget===current)setTimeout(addMilestonePanel,0)}if(v==='notifications')renderNotifications();if(v==='store')renderStore();if(v==='live')renderLive();if(v==='gaming')renderGaming();if(v==='dragon')renderDragon();if(v==='following')renderPeopleSearch();if(v==='explore')$('explore').innerHTML='<div class="panel"><h2>Explorar Perú 🇵🇪</h2><p class="muted">#ComidaPeruana　#HumorPeruano　#MiBarrio　#OrgulloPeruano</p><p>Pronto podrás descubrir videos por categoría y ciudad.</p><p class="notice">LIKEPE mantiene una comunidad apta para todos los públicos; no incluye una sección de contenido adulto.</p></div>'}
+function showView(v){if(v!=='profile')profileTarget=null;$('mobileMenu')?.classList.remove('open');if(v==='adult'){adultGate();return}document.querySelectorAll('video').forEach(video=>{video.pause();video.currentTime=video.currentTime});view=v;['feed','profile','explore','following','notifications','live','gaming','dragon','adult','store'].forEach(id=>$(id).classList.toggle('hidden',id!==v));document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===v));$('feedMenuDropdown')?.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===v));$('pageTitle').textContent=v==='dragon'?'Mi Dragón 🐉':v==='profile'?'Perfil':v==='following'?'Amigos':v==='explore'?'Explorar':v==='store'?'Tienda LIKEPE 🛒':v==='notifications'?'Notificaciones':v==='live'?'LIKEPE Live 🔴':v==='gaming'?'LIKEPE Gaming 🎮':'Para ti';if(v==='profile'){renderProfile();if(!profileTarget||profileTarget===current)setTimeout(addMilestonePanel,0)}if(v==='notifications')renderNotifications();if(v==='store')renderStore();if(v==='live')renderLive();if(v==='gaming')renderGaming();if(v==='dragon')renderDragon();if(v==='following')renderPeopleSearch();if(v==='explore')$('explore').innerHTML='<div class="panel"><h2>Explorar Perú 🇵🇪</h2><p class="muted">#ComidaPeruana　#HumorPeruano　#MiBarrio　#OrgulloPeruano</p><p>Pronto podrás descubrir videos por categoría y ciudad.</p><p class="notice">LIKEPE mantiene una comunidad apta para todos los públicos; no incluye una sección de contenido adulto.</p></div>'}
 
 
 async function renderNotifications(){
