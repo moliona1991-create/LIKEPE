@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#10091e">
+<title>LIKEPE — Mi Mascota</title>
+<style>
+:root{--bg:#0b0715;--panel:#171027;--panel2:#211437;--line:#49306b;--pink:#ff35d3;--violet:#a855f7;--gold:#ffd36b;--text:#fff;--muted:#b9a9d0;--green:#7df2a4}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -10%,#4a1a70 0,#160d29 38%,#090611 78%);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;min-height:100vh}
+button{font:inherit;color:inherit;border:0;cursor:pointer}.app{max-width:1120px;margin:auto;padding:16px 16px 40px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 2px 18px}.brand{font-weight:1000;font-size:25px;letter-spacing:1px;font-style:italic}.brand span{color:#ff56d9}.sub{font-size:12px;color:var(--muted);margin-top:2px}.balance{background:#281744;border:1px solid #7043a1;border-radius:999px;padding:9px 13px;font-weight:800;color:var(--gold);white-space:nowrap}
+h1{font-size:clamp(25px,4vw,38px);margin:8px 0 4px;text-align:center} .lead{text-align:center;color:var(--muted);margin:0 auto 20px;max-width:650px;font-size:14px}
+.tabs{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:18px 0}.tab,.btn{padding:11px 16px;border-radius:14px;background:#291743;border:1px solid #67428b;font-weight:800}.tab.active,.btn.primary{background:linear-gradient(110deg,#f329c5,#852cf1);border:1px solid #ff8be8;box-shadow:0 0 22px #e02bd555}.layout{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(280px,.8fr);gap:16px}.card{background:linear-gradient(155deg,#211433f2,#110c20f5);border:1px solid #553675;border-radius:22px;padding:18px;box-shadow:0 14px 38px #0007}.pet-stage{text-align:center;position:relative;overflow:hidden;min-height:330px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 55%,#7b2c9a66,transparent 58%),linear-gradient(145deg,#241139,#10091b)}.halo{position:absolute;width:250px;height:250px;border:2px solid #d45dff66;border-radius:50%;box-shadow:0 0 40px #c22aff55,inset 0 0 40px #c22aff33;animation:pulse 3s infinite}.egg{font-size:clamp(112px,20vw,170px);filter:drop-shadow(0 0 22px #ff8bff);z-index:1;animation:float 3s ease-in-out infinite}.petname{font-size:24px;font-weight:950;z-index:1;text-shadow:0 2px 12px #000}.stage-label{color:var(--gold);font-weight:800;z-index:1}.days{margin-top:8px;color:var(--muted);font-size:13px;z-index:1}.progress{height:12px;background:#090611;border:1px solid #68418c;border-radius:30px;overflow:hidden;margin:12px 0}.progress span{display:block;height:100%;width:3.3%;background:linear-gradient(90deg,#ff39d1,#ffd36b);box-shadow:0 0 15px #ff45d4;transition:width .3s}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:14px}.stat{background:#100a1c;border:1px solid #38234f;border-radius:14px;padding:11px}.stat b{display:block;font-size:13px}.stat span{font-size:12px;color:var(--muted)}.bar{height:7px;background:#332044;border-radius:20px;margin-top:8px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,#f33ad0,#9d5bff);width:var(--w)}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}.actions .btn{flex:1;min-width:110px}.timeline{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:15px}.step{text-align:center;padding:9px 3px;border-radius:13px;background:#110b1e;border:1px solid #39254e;opacity:.62}.step.current{opacity:1;border-color:#f45adf;box-shadow:0 0 16px #d32ad444}.step .emoji{font-size:25px;display:block}.step b{display:block;font-size:10px;margin-top:4px}.step small{color:var(--muted);font-size:9px}.side h2{font-size:19px;margin:0 0 12px}.food-list{display:grid;gap:9px}.food{display:flex;align-items:center;gap:10px;padding:10px;border-radius:15px;background:#100a1d;border:1px solid #39244f}.food .pic{font-size:31px;width:42px;text-align:center}.food .info{flex:1;min-width:0}.food b{font-size:13px}.food small{display:block;color:var(--green);font-size:11px}.food button{background:#8126d7;padding:8px 11px;border-radius:10px;font-size:12px;font-weight:850}.ways{display:grid;gap:9px;margin-top:14px}.way{display:flex;gap:11px;align-items:center;padding:12px;background:#100a1d;border:1px solid #39244f;border-radius:15px}.way .ico{font-size:25px}.way b{font-size:13px}.way small{display:block;color:var(--muted);font-size:11px}.reward{color:var(--green);font-size:12px;font-weight:850;margin-left:auto;white-space:nowrap}.notice{color:var(--muted);font-size:11px;line-height:1.5;margin-top:12px}.section{display:none}.section.active{display:block}.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);opacity:0;background:#27163c;border:1px solid #bd66f1;padding:12px 18px;border-radius:14px;z-index:5;transition:.25s;box-shadow:0 8px 30px #0009}.toast.show{opacity:1;transform:translate(-50%,0)}.badge{display:inline-block;background:#3b2454;color:#f6c9ff;border:1px solid #8855a9;padding:5px 9px;border-radius:99px;font-size:11px;font-weight:800}
+@keyframes float{50%{transform:translateY(-10px) rotate(2deg)}}@keyframes pulse{50%{transform:scale(1.06);opacity:.65}}
+@media(max-width:760px){.app{padding:12px 12px 30px}.layout{grid-template-columns:1fr}.pet-stage{min-height:290px}.stats{gap:6px}.stat{padding:9px 7px}.timeline{gap:4px}.step{padding:8px 1px}.step .emoji{font-size:22px}.step b{font-size:9px}.top{padding-bottom:10px}}
+</style>
+</head>
+<body>
+<div class="app">
+ <header class="top"><div><div class="brand">▶ LIKE<span>PE</span></div><div class="sub">Videos, talento y momentos reales</div></div><div class="balance">🪙 <span id="coins">2,350</span> monedas</div></header>
+ <h1>🐉 Mi Mascota</h1><p class="lead">Cuídala, aliméntala y acompáñala durante 30 días hasta verla convertirse en una criatura Majestuosa.</p>
+ <div class="tabs"><button class="tab active" data-tab="pet">🥚 Mi mascota</button><button class="tab" data-tab="food">🍖 Tienda de comida</button><button class="tab" data-tab="missions">🎬 Ganar comida</button></div>
+ <section class="section active" id="pet">
+  <div class="layout">
+   <div class="card">
+    <div class="pet-stage"><div class="halo"></div><div class="egg" id="petEmoji">🥚</div><div class="petname" id="petName">Huevo de Dragón</div><div class="stage-label" id="stageName">ETAPA 1 DE 6 · HUEVO</div><div class="days" id="dayLabel">Día 1 de 30</div></div>
+    <div class="progress"><span id="growthBar"></span></div>
+    <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--muted)"><span>Progreso de evolución</span><b id="growthText">3%</b></div>
+    <div class="stats">
+     <div class="stat"><b>🍖 Hambre</b><span id="hungerText">20 / 100</span><div class="bar"><i id="hungerBar" style="--w:20%"></i></div></div>
+     <div class="stat"><b>⚡ Energía</b><span id="energyText">100 / 100</span><div class="bar"><i id="energyBar" style="--w:100%"></i></div></div>
+     <div class="stat"><b>💗 Cariño</b><span id="loveText">0 / 100</span><div class="bar"><i id="loveBar" style="--w:0%"></i></div></div>
+    </div>
+    <div class="actions"><button class="btn primary" id="feedBtn">🍖 Alimentar</button><button class="btn" id="careBtn">💗 Acariciar</button><button class="btn" id="playBtn">🎮 Jugar</button></div>
+    <div style="margin-top:18px;font-weight:900">Camino a Majestuoso · 30 días</div>
+    <div class="timeline" id="timeline"></div>
+    <p class="notice">La evolución requiere constancia y cuidado. No depende de recargar dinero. Esta es una demostración visual: los tiempos y recompensas definitivos se balancearán antes de activarlos en LIKEPE.</p>
+   </div>
+   <aside class="card side"><h2>✨ Tu aventura</h2><span class="badge">Una mascota por usuario</span><div style="margin:14px 0;color:var(--muted);font-size:13px">Tu dragón te acompañará en tu perfil y podrá aparecer junto a tus videos.</div><div class="food-list">
+    <div class="food"><div class="pic">🥩</div><div class="info"><b>Carne mágica</b><small>+20 hambre</small></div><button data-buy="meat">Usar</button></div>
+    <div class="food"><div class="pic">🍓</div><div class="info"><b>Frutas encantadas</b><small>+40 hambre</small></div><button data-buy="fruit">Usar</button></div>
+    <div class="food"><div class="pic">🧪</div><div class="info"><b>Poción de energía</b><small>+30 energía</small></div><button data-buy="potion">Usar</button></div>
+   </div><div class="notice">La comida se consigue publicando videos originales, cumpliendo retos, recibiendo regalos de alimento o comprándola en la tienda.</div></aside>
+  </div>
+ </section>
+ <section class="section" id="food"><div class="layout"><div class="card side"><h2>🍖 Tienda de comida</h2><p class="notice">Alimentos de demostración. Los precios finales todavía no están definidos.</p><div class="food-list">
+  <div class="food"><div class="pic">🥩</div><div class="info"><b>Carne mágica</b><small>+20 hambre</small></div><b>50 🪙</b><button data-shop="meat">Comprar</button></div>
+  <div class="food"><div class="pic">🍓</div><div class="info"><b>Frutas encantadas</b><small>+40 hambre</small></div><b>100 🪙</b><button data-shop="fruit">Comprar</button></div>
+  <div class="food"><div class="pic">🧪</div><div class="info"><b>Poción de energía</b><small>+30 energía</small></div><b>200 🪙</b><button data-shop="potion">Comprar</button></div>
+  <div class="food"><div class="pic">🍗</div><div class="info"><b>Banquete de dragón</b><small>+100 hambre y +20 cariño</small></div><b>500 🪙</b><button data-shop="feast">Comprar</button></div>
+  <div class="food"><div class="pic">🌟</div><div class="info"><b>Comida legendaria</b><small>+100 hambre, +40 energía</small></div><b>1,000 🪙</b><button data-shop="legend">Comprar</button></div>
+ </div></div><div class="card"><h2>🎁 También puedes conseguir alimento gratis</h2><div class="ways"><div class="way"><span class="ico">🎁</span><div><b>Donaciones de la comunidad</b><small>Otros usuarios pueden enviarte comida o regalos de alimento.</small></div></div><div class="way"><span class="ico">🎬</span><div><b>Creando videos</b><small>Publica contenido original y cumple objetivos para ganar comida.</small></div></div><div class="way"><span class="ico">🏆</span><div><b>Retos diarios y semanales</b><small>Participa y consigue recompensas por tu constancia.</small></div></div></div></div></div></section>
+ <section class="section" id="missions"><div class="layout"><div class="card"><h2>🎬 Recompensas por crear contenido</h2><p class="notice">Ejemplos de misiones para la demostración. Los valores reales se definirán con límites antifraude.</p><div class="ways">
+  <div class="way"><span class="ico">📹</span><div><b>Publica un video original</b><small>Un video válido, sin duplicados.</small></div><span class="reward">+10 comida</span></div>
+  <div class="way"><span class="ico">👀</span><div><b>Alcanza 100 vistas válidas</b><small>Solo reproducciones auténticas.</small></div><span class="reward">+20 comida</span></div>
+  <div class="way"><span class="ico">💗</span><div><b>Recibe 50 likes auténticos</b><small>Sin intercambio artificial de interacciones.</small></div><span class="reward">+20 comida</span></div>
+  <div class="way"><span class="ico">📅</span><div><b>Publica durante 7 días</b><small>Un objetivo semanal de constancia.</small></div><span class="reward">+50 comida</span></div>
+  <div class="way"><span class="ico">🏅</span><div><b>Completa el reto semanal</b><small>Contenido original y actividad real.</small></div><span class="reward">+100 comida</span></div>
+ </div><button class="btn primary" id="claimBtn" style="width:100%;margin-top:16px">✨ Probar recompensa de demostración</button></div>
+ <div class="card"><h2>🛡️ Juego limpio</h2><p class="notice">Para que todos tengan oportunidad, incluso quienes no recargan:</p><ul style="line-height:1.9;color:#e8dcf5;padding-left:20px"><li>No premiar videos repetidos.</li><li>No contar vistas falsas ni bots.</li><li>Establecer un límite diario de comida gratis.</li><li>La comida comprada acelera el cuidado, pero no será obligatoria.</li><li>El progreso no se borra por dejar de jugar un día.</li></ul></div></div></section>
+ <p class="notice" style="text-align:center;margin:22px auto 0">Prototipo visual de LIKEPE · No realiza compras, pagos ni envíos reales.</p>
+</div><div class="toast" id="toast"></div>
+<script>
+const stages=[{day:1,name:'Huevo de Dragón',emoji:'🥚'},{day:5,name:'Cría',emoji:'🐣'},{day:10,name:'Dragón Joven',emoji:'🐲'},{day:15,name:'Dragón Fuerte',emoji:'🐉'},{day:22,name:'Dragón Épico',emoji:'🐉'},{day:30,name:'Dragón Majestuoso',emoji:'🐲'}];
+let day=1,hunger=20,energy=100,love=0,coins=2350,food=2;
+const $=id=>document.getElementById(id);
+function toast(t){$('toast').textContent=t;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),2300)}
+function update(){let idx=stages.reduce((a,s,i)=>day>=s.day?i:a,0),s=stages[idx];$('petEmoji').textContent=s.emoji;$('petName').textContent=s.name;$('stageName').textContent=`ETAPA ${idx+1} DE 6 · ${s.name.toUpperCase()}`;$('dayLabel').textContent=`Día ${day} de 30`;$('growthBar').style.width=(day/30*100)+'%';$('growthText').textContent=Math.round(day/30*100)+'%';[['hunger',hunger],['energy',energy],['love',love]].forEach(([k,v])=>{$(k+'Text').textContent=v+' / 100';$(k+'Bar').style.setProperty('--w',v+'%')});$('coins').textContent=coins.toLocaleString('es-PE');$('timeline').innerHTML=stages.map((x,i)=>`<div class="step ${idx===i?'current':''}"><span class="emoji">${x.emoji}</span><b>${x.name}</b><small>Día ${x.day}</small></div>`).join('')}
+function feed(kind='meat'){if(food<=0){toast('No tienes comida. Consíguela en la tienda o con tus videos.');return}food--;hunger=Math.min(100,hunger+(kind==='fruit'?40:20));love=Math.min(100,love+5);update();toast('¡Tu mascota está comiendo feliz! 💗')}
+$('feedBtn').onclick=()=>feed();$('careBtn').onclick=()=>{love=Math.min(100,love+10);update();toast('¡Tu dragón siente tu cariño! 💗')};$('playBtn').onclick=()=>{energy=Math.max(0,energy-5);love=Math.min(100,love+8);update();toast('¡Qué divertido jugar juntos! ✨')};
+document.querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>feed(b.dataset.buy));
+const costs={meat:50,fruit:100,potion:200,feast:500,legend:1000};
+document.querySelectorAll('[data-shop]').forEach(b=>b.onclick=()=>{let k=b.dataset.shop,c=costs[k];if(coins<c){toast('No tienes suficientes monedas de demostración.');return}coins-=c;food+=k==='feast'?3:k==='legend'?5:1;update();toast('¡Compra de demostración realizada! Comida añadida. ✨')});
+$('claimBtn').onclick=()=>{food+=2;update();toast('¡Reto de demostración completado! +2 comidas gratis 🎬')};
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.section').forEach(x=>x.classList.toggle('active',x.id===b.dataset.tab))});
+update();
+</script>
+</body></html>
