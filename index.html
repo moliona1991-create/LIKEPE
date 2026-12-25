@@ -701,11 +701,6 @@ body{min-height:100dvh;padding-top:env(safe-area-inset-top, 0px);padding-bottom:
 .people-result-info{min-width:0;flex:1}
 .people-result-info small{display:block;color:var(--muted);margin-top:3px}
 .people-empty{padding:18px;text-align:center;color:var(--muted)}
-
-/* Ajustes solicitados: Amigos centrado y quitar acceso duplicado Explorar del menú lateral */
-#following .people-search{padding-top:30px}
-#following .people-search h2{text-align:center;margin:10px 0 12px;padding-top:8px}
-#following .people-search>p:first-of-type{text-align:center}
 </style>
 
 <style id="likepe-author-top-right-fix">
@@ -947,7 +942,7 @@ body{min-height:100dvh;padding-top:env(safe-area-inset-top, 0px);padding-bottom:
    <button id="closeMobileMenu" aria-label="Cerrar menú" style="width:auto">✕</button>
   </div>
   <button data-view="feed">⌂　Inicio</button>
-  
+  <button data-view="explore">⌕　Explorar</button>
   <button data-view="following">♧　Siguiendo</button>
   <button data-view="gaming">🎮　LIKEPE Gaming</button>
   <button data-view="profile">♙　Mi perfil</button>
@@ -1343,6 +1338,7 @@ async function renderProfile(){
  drawTiles();
 }
 
+
 async function renderPeopleSearch(){
  const host=$('following');
  host.innerHTML=`<div class="people-search">
@@ -1352,50 +1348,50 @@ async function renderPeopleSearch(){
    <button class="primary" type="submit">Buscar</button>
   </form>
   <div id="peopleSearchResults" class="people-empty">Escribe un nombre o @usuario para comenzar a buscar.</div>
-  <p class="notice">Los resultados se consultan en Firebase. Para que otros usuarios aparezcan, las reglas de la base de datos deben permitir leer los perfiles públicos.</p>
  </div>`;
  const form=$('peopleSearchForm'),input=$('peopleSearchInput'),results=$('peopleSearchResults');
  form.onsubmit=async e=>{
   e.preventDefault();
   const term=input.value.trim().replace(/^@/,'').toLowerCase();
   if(!term){results.innerHTML='<div class="people-empty">Escribe un nombre o usuario.</div>';return}
-  if(!window.likepeFirebase){results.innerHTML='<div class="people-empty">No se pudo conectar con Firebase. Recarga la página e inténtalo otra vez.</div>';return}
-  results.innerHTML='<div class="people-empty">Buscando personas…</div>';
+  const fb=window.likepeFirebase;
+  if(!fb){results.innerHTML='<div class="people-empty">No se pudo conectar con Firebase.</div>';return}
+  if(!fb.auth.currentUser){results.innerHTML='<div class="people-empty">Inicia sesión para buscar personas.</div>';return}
+  results.className='people-empty';
+  results.textContent='Buscando personas…';
   try{
-   const fb=window.likepeFirebase;
-   const snap=await fb.get(fb.ref(fb.database,'users'));
-   if(!snap.exists()){results.innerHTML='<div class="people-empty">Todavía no hay personas registradas.</div>';return}
-   const data=snap.val()||[],found=[];
-   Object.entries(data).forEach(([uid,record])=>{
-    const profile=record?.profile||record;
-    if(!profile||typeof profile!=='object')return;
-    const username=String(profile.username||'').toLowerCase();
-    const display=String(profile.displayName||'').toLowerCase();
-    if(uid!==fb.auth.currentUser?.uid&&(username.includes(term)||display.includes(term))){
-     found.push({uid,username:profile.username||'usuario',displayName:profile.displayName||profile.username||'Usuario',photo:profile.photo||''});
-    }
-   });
-   if(!found.length){results.innerHTML='<div class="people-empty">No encontramos personas con ese nombre. Prueba otro usuario.</div>';return}
+   // El índice público usernames permite descubrir UID sin leer toda la colección privada users.
+   const indexSnap=await fb.get(fb.ref(fb.database,'usernames'));
+   if(!indexSnap.exists()){results.textContent='Todavía no hay usuarios registrados.';return}
+   const index=indexSnap.val()||{};
+   const entries=Object.entries(index).filter(([username])=>String(username).toLowerCase().includes(term));
+   // También revisamos displayName leyendo únicamente el perfil asociado a cada UID.
+   const candidates=await Promise.all(Object.entries(index).map(async([username,record])=>{
+    const uid=record&&record.uid;
+    if(!uid)return null;
+    try{
+     const profileSnap=await fb.get(fb.ref(fb.database,`users/${uid}/profile`));
+     if(!profileSnap.exists())return null;
+     const profile=profileSnap.val()||{};
+     const uname=String(profile.username||username).toLowerCase();
+     const display=String(profile.displayName||'').toLowerCase();
+     if(uname.includes(term)||display.includes(term))return {uid,username:profile.username||username,displayName:profile.displayName||profile.username||username,photo:profile.photo||''};
+    }catch(readError){return null}
+    return null;
+   }));
+   const found=candidates.filter(Boolean).filter(person=>person.uid!==fb.auth.currentUser.uid);
+   if(!found.length){results.className='people-empty';results.textContent='No encontramos personas con ese nombre. Prueba otro usuario.';return}
    results.className='';
    results.innerHTML=found.slice(0,30).map(person=>`<div class="people-result">
-    ${person.photo?`<img src="${person.photo}" alt="" style="width:46px;height:46px;border-radius:50%;object-fit:cover">`:`<div class="avatar">${esc((person.displayName||'U').slice(0,1).toUpperCase())}</div>`}
+    ${person.photo?`<img src="${esc(person.photo)}" alt="" style="width:46px;height:46px;border-radius:50%;object-fit:cover">`:`<div class="avatar">${esc((person.displayName||'U').slice(0,1).toUpperCase())}</div>`}
     <div class="people-result-info"><b>${esc(person.displayName)}</b><small>@${esc(person.username)}</small></div>
-    <button class="smallbtn people-follow" data-uid="${esc(person.uid)}" data-username="${esc(person.username)}">Seguir</button>
-    <button class="smallbtn people-profile" data-username="${esc(person.username)}" aria-label="Ver perfil">Ver</button>
+    <button class="smallbtn people-profile" data-username="${esc(person.username)}">Ver perfil</button>
    </div>`).join('');
-   results.querySelectorAll('.people-follow').forEach(btn=>btn.onclick=async()=>{
-    const fb=window.likepeFirebase,me=fb.auth.currentUser;
-    if(!me){say('Inicia sesión para seguir personas.');return}
-    try{
-     const target=btn.dataset.uid;
-     await fb.set(fb.ref(fb.database,`users/${me.uid}/following/${target}`),{username:btn.dataset.username,createdAt:Date.now()});
-     btn.textContent='Siguiendo';btn.disabled=true;say('¡Ahora sigues a @'+btn.dataset.username+'!');
-    }catch(err){say('No se pudo seguir. Revisa los permisos de Firebase.');}
-   });
    results.querySelectorAll('.people-profile').forEach(btn=>btn.onclick=()=>{profileTarget=btn.dataset.username;showView('profile')});
   }catch(err){
    console.error('LIKEPE people search:',err);
-   results.innerHTML='<div class="people-empty">Firebase no permite consultar la lista de perfiles. Hay que habilitar lectura pública de perfiles en las reglas de la base de datos.</div>';
+   results.className='people-empty';
+   results.textContent='No se pudo consultar el índice de usuarios. Revisa las reglas de usernames y que hayas iniciado sesión.';
   }
  };
 }
