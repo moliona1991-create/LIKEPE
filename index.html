@@ -701,6 +701,11 @@ body{min-height:100dvh;padding-top:env(safe-area-inset-top, 0px);padding-bottom:
 .people-result-info{min-width:0;flex:1}
 .people-result-info small{display:block;color:var(--muted);margin-top:3px}
 .people-empty{padding:18px;text-align:center;color:var(--muted)}
+
+/* Ajustes solicitados: Amigos centrado y quitar acceso duplicado Explorar del menú lateral */
+#following .people-search{padding-top:30px}
+#following .people-search h2{text-align:center;margin:10px 0 12px;padding-top:8px}
+#following .people-search>p:first-of-type{text-align:center}
 </style>
 
 <style id="likepe-author-top-right-fix">
@@ -942,7 +947,7 @@ body{min-height:100dvh;padding-top:env(safe-area-inset-top, 0px);padding-bottom:
    <button id="closeMobileMenu" aria-label="Cerrar menú" style="width:auto">✕</button>
   </div>
   <button data-view="feed">⌂　Inicio</button>
-  <button data-view="explore">⌕　Explorar</button>
+  
   <button data-view="following">♧　Siguiendo</button>
   <button data-view="gaming">🎮　LIKEPE Gaming</button>
   <button data-view="profile">♙　Mi perfil</button>
