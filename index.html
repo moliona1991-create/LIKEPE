@@ -1568,27 +1568,29 @@ async function renderPeopleSearch(){
 // MI DRAGÓN LIKEPE — minijuego local de cuidado, evolución y combate de práctica.
 const DRAGON_KEY='likepe-my-dragon-v1';
 const DRAGON_STAGES=[
- {name:'Bebé',need:0,attack:8,defense:8,hp:60,energy:60},
- {name:'Aprendiz',need:30,attack:14,defense:12,hp:80,energy:70},
- {name:'Joven',need:80,attack:22,defense:18,hp:100,energy:80},
- {name:'Guerrero',need:150,attack:32,defense:27,hp:125,energy:90},
- {name:'Guardián',need:250,attack:44,defense:40,hp:150,energy:100},
- {name:'Élite',need:380,attack:60,defense:52,hp:180,energy:110},
- {name:'Épico',need:540,attack:78,defense:68,hp:215,energy:120},
- {name:'Legendario',need:730,attack:100,defense:88,hp:255,energy:130},
- {name:'Mítico',need:950,attack:128,defense:112,hp:300,energy:145},
- {name:'Celestial',need:1200,attack:165,defense:145,hp:360,energy:160}
+ {name:'Huevo',need:0,attack:0,defense:0,hp:30,energy:40},
+ {name:'Recién nacido',need:120,attack:8,defense:8,hp:55,energy:50},
+ {name:'Bebé',need:300,attack:14,defense:12,hp:75,energy:60},
+ {name:'Joven',need:600,attack:22,defense:19,hp:100,energy:70},
+ {name:'Adolescente',need:1000,attack:34,defense:29,hp:130,energy:80},
+ {name:'Adulto',need:1500,attack:48,defense:42,hp:165,energy:90},
+ {name:'Guerrero',need:2100,attack:66,defense:58,hp:205,energy:105},
+ {name:'Majestuoso',need:2800,attack:88,defense:78,hp:250,energy:120},
+ {name:'Astral',need:3600,attack:116,defense:102,hp:305,energy:135},
+ {name:'Celestial',need:4500,attack:150,defense:135,hp:370,energy:150}
 ];
 function dragonLoad(){try{return JSON.parse(localStorage.getItem(DRAGON_KEY))||{name:'Chispa',xp:0,energy:60,hunger:75,happiness:80,wins:0,losses:0};}catch(e){return {name:'Chispa',xp:0,energy:60,hunger:75,happiness:80,wins:0,losses:0};}}
 function dragonSave(d){localStorage.setItem(DRAGON_KEY,JSON.stringify(d));}
 function dragonStage(d){let n=0;DRAGON_STAGES.forEach((st,i)=>{if(d.xp>=st.need)n=i;});return n;}
 function renderDragon(){
+ window.dispatchEvent(new Event('likepe:dragon-updated'));
  const host=$('dragon');if(!host)return;const d=dragonLoad(),n=dragonStage(d),st=DRAGON_STAGES[n],next=DRAGON_STAGES[n+1];
  const pct=(v)=>Math.max(0,Math.min(100,v));
+ const dragonVisual=['🥚','🐣','🐉','🐲','🐲','🐉','🐉','🐉','🐉','🐉'][n];
  host.innerHTML=`<div class="panel" style="background:radial-gradient(circle at 50% 0%,#6337a866,transparent 55%),linear-gradient(145deg,#171326,#111722);border:1px solid #8055bd;color:#fff">
  <div style="text-align:center;font-size:12px;letter-spacing:2px;color:#d9b8ff;font-weight:900">LIKEPE · CRIATURA LEGENDARIA</div>
  <h2 style="text-align:center;font-size:27px;margin:8px 0">🐉 Mi Dragón</h2>
- <div style="text-align:center;font-size:100px;line-height:1.35;filter:drop-shadow(0 0 18px #a855f7)" aria-label="Dragón">🐲</div>
+ <div class="likepe-dragon-stage-visual" style="text-align:center;font-size:100px;line-height:1.35;filter:drop-shadow(0 0 18px #a855f7)" aria-label="${st.name}">${dragonVisual}</div>
  <div style="text-align:center"><h2 style="margin:0">${d.name}</h2><div style="color:#e2c5ff;font-weight:900">${st.name.toUpperCase()} · ETAPA ${n+1}/10</div></div>
  <div class="field"><label>Nombre de tu dragón</label><input id="dragonName" maxlength="18" value="${String(d.name).replace(/["&<>]/g,'')}"><button class="smallbtn" id="dragonRename">Guardar nombre</button></div>
  <div style="background:#ffffff12;border-radius:12px;padding:12px;margin:12px 0">
@@ -1601,8 +1603,6 @@ function renderDragon(){
  <div class="gift-card"><span class="gift-icon">🎾</span><h3>Jugar</h3><small>Aumenta su felicidad</small><button class="primary" data-dragon-action="play">Jugar</button></div>
  <div class="gift-card"><span class="gift-icon">⚔️</span><h3>Entrenar</h3><small>Gana experiencia</small><button class="primary" data-dragon-action="train">Entrenar</button></div>
  <div class="gift-card"><span class="gift-icon">😴</span><h3>Descansar</h3><small>Recupera energía</small><button class="primary" data-dragon-action="rest">Descansar</button></div></div>
- <div class="panel" id="dragonDonations" style="margin-top:14px;background:linear-gradient(145deg,#241638,#171326);border:1px solid #a855f7;color:#fff"><h3>🎁 Comunidad de dragones · Donaciones</h3><p style="color:#ddd2f5">Ayuda a otros dragones enviándoles comida y recibe donaciones de la comunidad para cuidar al tuyo.</p><div class="season-ranks" style="margin:10px 0"><div class="rank">🍖 Mi comida disponible<strong id="dragonFoodBalance" style="display:block;font-size:22px">Cargando…</strong></div><div class="rank">💜 Donaciones recibidas<strong id="dragonFoodReceived" style="display:block;font-size:22px">—</strong></div></div><div class="field"><label for="dragonDonationUser">Usuario que recibirá tu donación</label><input id="dragonDonationUser" maxlength="24" placeholder="Escribe su @usuario" autocomplete="off"></div><div class="field"><label for="dragonDonationAmount">Cantidad de comida</label><input id="dragonDonationAmount" type="number" min="1" max="20" step="1" value="1" inputmode="numeric"></div><button class="primary" id="sendDragonDonation" style="width:100%">🎁 Enviar donación</button><p id="dragonDonationStatus" class="notice" style="color:#ddd2f5">Las donaciones requieren iniciar sesión. No puedes donarte a ti mismo.</p><div id="dragonDonationHistory" style="margin-top:10px"></div></div>
-<div class="panel" style="margin-top:14px;background:#211b35;border-color:#8b5cf6"><h3>🥊 Arena de práctica</h3><p style="color:#ddd2f5">Enfrenta un rival automático para probar las habilidades de tu dragón. Las batallas entre usuarios se habilitarán cuando exista conexión multijugador.</p><button class="primary" id="dragonBattle" style="width:100%">⚡ Combatir contra rival</button><p id="dragonBattleResult" class="notice" style="color:#eee"></p></div>
  <div class="season-box"><b>🌟 Progreso de evolución</b><p style="color:#ddd2f5">${next?`${d.xp} / ${next.need} XP · Faltan ${Math.max(0,next.need-d.xp)} XP para ${next.name}`:'¡Has alcanzado la etapa máxima Celestial!'}</p><div style="height:10px;background:#ffffff22;border-radius:9px;overflow:hidden"><div style="height:100%;width:${next?pct((d.xp-st.need)/(next.need-st.need)*100):100}%;background:linear-gradient(90deg,#a855f7,#facc15)"></div></div></div>
  <p class="notice">Tu progreso se guarda en este navegador. Para competir entre distintos usuarios y dispositivos será necesario conectar el juego a la base de datos de LIKEPE.</p></div>`;
  host.querySelector('#dragonRename').onclick=()=>{const name=host.querySelector('#dragonName').value.trim();if(!name){say('Escribe un nombre para tu dragón');return;}d.name=name.slice(0,18);dragonSave(d);renderDragon();say('¡Nombre guardado!');};
@@ -1613,53 +1613,44 @@ function renderDragon(){
  if(a==='rest'){d.energy=Math.min(st.energy,d.energy+30);d.happiness=Math.min(100,d.happiness+5);}
  const before=dragonStage(dragonLoad());dragonSave(d);renderDragon();if(dragonStage(d)>before)say('🎉 ¡Tu dragón ha evolucionado a '+DRAGON_STAGES[dragonStage(d)].name+'!');else say('¡'+d.name+' está feliz!');
  });
- host.querySelector('#dragonBattle').onclick=()=>{if(d.energy<10){say('Necesita al menos 10 de energía');return;}d.energy-=10;const rival=DRAGON_STAGES[Math.max(0,Math.min(9,n+(Math.random()<.35?1:0)))];const score=st.attack+st.defense+Math.floor(Math.random()*35),enemy=rival.attack+rival.defense+Math.floor(Math.random()*35);const win=score>=enemy;if(win){d.wins++;d.xp+=18;}else{d.losses++;d.xp+=5;}dragonSave(d);renderDragon();host.querySelector('#dragonBattleResult').textContent=win?'🏆 ¡Victoria! Tu dragón ganó 18 XP.':'🛡️ El rival ganó esta vez. Tu dragón obtuvo 5 XP por participar.';};
-
- // Donaciones reales entre cuentas LIKEPE mediante Firebase Realtime Database.
- const donationPanel=host.querySelector('#dragonDonations');
- const fb=window.likepeFirebase;
- async function loadDonationWallet(){
-  const balanceEl=host.querySelector('#dragonFoodBalance'),receivedEl=host.querySelector('#dragonFoodReceived');
-  if(!fb||!fb.auth.currentUser){balanceEl.textContent='Inicia sesión';receivedEl.textContent='—';return;}
-  try{const uid=fb.auth.currentUser.uid;const walletRef=fb.ref(fb.database,`users/${uid}/dragon`);let snap=await fb.get(walletRef);if(!snap.exists()){await fb.runTransaction(walletRef,current=>current||{food:5,foodReceived:0,createdAt:Date.now()});snap=await fb.get(walletRef);}const wallet=snap.val()||{};balanceEl.textContent=String(Math.max(0,Number(wallet.food)||0));receivedEl.textContent=String(Math.max(0,Number(wallet.foodReceived)||0));
-   const hist=await fb.get(fb.ref(fb.database,`users/${uid}/dragon/donationHistory`));const rows=hist.exists()?Object.values(hist.val()||{}).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0)).slice(0,4):[];
-   host.querySelector('#dragonDonationHistory').innerHTML=rows.length?'<b>Últimas donaciones</b>'+rows.map(x=>`<div class="notice" style="margin-top:6px">${x.direction==='in'?'📥 Recibiste':'📤 Enviaste'} ${Number(x.amount)||0} 🍖 ${x.direction==='in'?'de':'a'} @${esc(x.username||'usuario')}</div>`).join(''):'';
-  }catch(e){balanceEl.textContent='No disponible';host.querySelector('#dragonDonationStatus').textContent='No se pudo consultar tu inventario. Revisa la conexión.';}
- }
- loadDonationWallet();
- host.querySelector('#sendDragonDonation').onclick=async()=>{
-  const status=host.querySelector('#dragonDonationStatus'),btn=host.querySelector('#sendDragonDonation');
-  const targetName=host.querySelector('#dragonDonationUser').value.trim().replace(/^@/,'').toLowerCase();
-  const amount=Number(host.querySelector('#dragonDonationAmount').value);
-  const me=fb?.auth?.currentUser;
-  if(!me){status.textContent='Inicia sesión en LIKEPE para enviar o recibir donaciones.';return;}
-  if(!/^[a-z0-9_]{3,24}$/.test(targetName)){status.textContent='Escribe un @usuario válido.';return;}
-  if(!Number.isInteger(amount)||amount<1||amount>20){status.textContent='Puedes enviar entre 1 y 20 unidades de comida por donación.';return;}
-  btn.disabled=true;status.textContent='Verificando usuario e inventario…';
-  try{
-   const idx=await fb.get(fb.ref(fb.database,`usernames/${targetName}`));if(!idx.exists()||!idx.val()?.uid)throw new Error('No encontramos ese usuario registrado.');
-   const targetUid=idx.val().uid;if(targetUid===me.uid)throw new Error('No puedes enviarte donaciones a ti mismo.');
-   const senderProfileSnap=await fb.get(fb.ref(fb.database,`users/${me.uid}/profile`));const receiverProfileSnap=await fb.get(fb.ref(fb.database,`users/${targetUid}/profile`));
-   if(!receiverProfileSnap.exists())throw new Error('La cuenta destinataria no está disponible.');
-   const senderProfile=senderProfileSnap.val()||{};
-   const senderWalletRef=fb.ref(fb.database,`users/${me.uid}/dragon`);
-   const deduct=await fb.runTransaction(senderWalletRef,current=>{const w=current||{};const food=Math.max(0,Number(w.food)||0);if(food<amount)return;return {...w,food:food-amount};});
-   if(!deduct.committed)throw new Error('No tienes suficiente comida disponible para esa donación.');
-   try{
-    const receiverWalletRef=fb.ref(fb.database,`users/${targetUid}/dragon`);
-    const credit=await fb.runTransaction(receiverWalletRef,current=>{const w=current||{};return {...w,food:Math.min(999,(Number(w.food)||0)+amount),foodReceived:(Number(w.foodReceived)||0)+amount};});
-    if(!credit.committed)throw new Error('No se pudo acreditar la comida.');
-   }catch(creditError){await fb.runTransaction(senderWalletRef,current=>({...current,food:(Number(current?.food)||0)+amount}));throw creditError;}
-   const now=Date.now(),fromName=senderProfile.username||current||'usuario',toName=receiverProfileSnap.val()?.username||targetName;
-   const updates={};
-   const outRef=fb.push(fb.ref(fb.database,`users/${me.uid}/dragon/donationHistory`));updates[`users/${me.uid}/dragon/donationHistory/${outRef.key}`]={direction:'out',amount,username:toName,createdAt:now};
-   const inRef=fb.push(fb.ref(fb.database,`users/${targetUid}/dragon/donationHistory`));updates[`users/${targetUid}/dragon/donationHistory/${inRef.key}`]={direction:'in',amount,username:fromName,createdAt:now};
-   const noteRef=fb.push(fb.ref(fb.database,`users/${targetUid}/notifications`));updates[`users/${targetUid}/notifications/${noteRef.key}`]={type:'dragon_donation',title:'¡Tu dragón recibió comida!',body:`@${fromName} te donó ${amount} unidades de comida para tu dragón.`,createdAt:now,fromUid:me.uid};
-   await fb.update(fb.ref(fb.database),updates);
-   status.textContent=`¡Donación enviada! @${toName} recibió ${amount} 🍖.`;host.querySelector('#dragonDonationUser').value='';await loadDonationWallet();say('🎁 ¡Donación enviada con éxito!');
-  }catch(err){status.textContent=err.message||'No se pudo completar la donación. Inténtalo de nuevo.';}finally{btn.disabled=false;}
- };
 }
+
+
+
+/* Acompañante de Mi Dragón: representa la misma etapa que la pantalla Mi Dragón. */
+(function(){
+ const style=document.createElement('style');
+ style.textContent=`
+ #likepeDragonBuddy{position:fixed;right:14px;bottom:104px;z-index:1200;width:74px;height:82px;display:none;touch-action:none;user-select:none}
+ #likepeDragonBuddy .buddy-figure{width:70px;height:70px;border:1px solid #bd8aff;border-radius:50%;background:radial-gradient(circle at 35% 25%,#39204f,#151020 75%);box-shadow:0 0 20px #a855f788;display:grid;place-items:center;font-size:43px;cursor:grab}
+ #likepeDragonBuddy .buddy-cloud{position:absolute;right:62px;bottom:32px;max-width:210px;background:#211632;color:white;border:1px solid #c084fc;border-radius:16px 16px 4px 16px;padding:9px 12px;font-size:12px;font-weight:700;display:none;box-shadow:0 4px 16px #0008}
+ #likepeDragonBuddy .buddy-cloud.on{display:block}
+ #likepeDragonBuddy.sleep .buddy-figure{filter:brightness(.65);}.buddy-zzz{position:absolute;right:2px;top:-6px}
+ `;
+ document.head.appendChild(style);
+ const el=document.createElement('div');el.id='likepeDragonBuddy';
+ el.innerHTML='<div class="buddy-cloud"></div><div class="buddy-figure" role="button" aria-label="Toca para dormir o despertar" tabindex="0">🥚</div>';
+ document.body.appendChild(el);
+ const figure=el.querySelector('.buddy-figure'),cloud=el.querySelector('.buddy-cloud');
+ let asleep=false,drag=false,moved=false,sx=0,sy=0,ox=0,oy=0,hide;
+ function stage(){try{return dragonStage(dragonLoad())}catch(e){return 0}}
+ function refresh(){
+   const n=stage(),icons=['🥚','🐣','🐤','🐉','🐉','🐉','🐉','🐉','🐉','🐉'];
+   figure.textContent=icons[n];el.style.display=(view==='feed'?'block':'none');
+   figure.title=n===0?'Tu dragón todavía está en su huevo':DRAGON_STAGES[n].name;
+ }
+ function talk(t){if(asleep||view!=='feed')return;cloud.textContent=t;cloud.classList.add('on');clearTimeout(hide);hide=setTimeout(()=>cloud.classList.remove('on'),3500)}
+ function toggle(){asleep=!asleep;el.classList.toggle('sleep',asleep);if(asleep){cloud.classList.remove('on');el.querySelector('.buddy-zzz')?.remove();const z=document.createElement('span');z.className='buddy-zzz';z.textContent='💤';el.appendChild(z)}else{el.querySelector('.buddy-zzz')?.remove();talk('¡Desperté! ¡Vamos a crecer juntos! 💜')}}
+ figure.addEventListener('pointerdown',e=>{drag=true;moved=false;sx=e.clientX;sy=e.clientY;const r=el.getBoundingClientRect();ox=r.left;oy=r.top;figure.setPointerCapture?.(e.pointerId)});
+ figure.addEventListener('pointermove',e=>{if(!drag)return;let dx=e.clientX-sx,dy=e.clientY-sy;if(Math.abs(dx)+Math.abs(dy)>7)moved=true;if(moved){el.style.left=Math.max(0,Math.min(innerWidth-78,ox+dx))+'px';el.style.top=Math.max(0,Math.min(innerHeight-86,oy+dy))+'px';el.style.right='auto';el.style.bottom='auto'}});
+ function end(){drag=false} figure.addEventListener('pointerup',end);figure.addEventListener('pointercancel',end);
+ figure.addEventListener('click',()=>{if(moved){moved=false;return}toggle()});
+ figure.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();toggle()}});
+ window.addEventListener('likepe:dragon-updated',refresh);
+ const observer=new MutationObserver(refresh);const feed=document.getElementById('feed');if(feed)observer.observe(feed,{childList:true,subtree:true});
+ setInterval(()=>{refresh();if(!asleep&&view==='feed'&&Math.random()<.35)talk(stage()===0?'¡Estoy creciendo dentro de mi huevo! 🥚':'¡Gracias por cuidarme! 🐉')},7000);
+ refresh();
+})();
 
 function showView(v){if(v!=='profile')profileTarget=null;$('mobileMenu')?.classList.remove('open');if(v==='adult'){adultGate();return}document.querySelectorAll('video').forEach(video=>{video.pause();video.currentTime=video.currentTime});view=v;['feed','profile','explore','following','notifications','live','gaming','dragon','adult','store'].forEach(id=>$(id).classList.toggle('hidden',id!==v));document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===v));$('feedMenuDropdown')?.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===v));$('pageTitle').textContent=v==='dragon'?'Mi Dragón 🐉':v==='profile'?'Perfil':v==='following'?'Amigos':v==='explore'?'Explorar':v==='store'?'Tienda LIKEPE 🛒':v==='notifications'?'Notificaciones':v==='live'?'LIKEPE Live 🔴':v==='gaming'?'LIKEPE Gaming 🎮':'Para ti';if(v==='profile'){renderProfile();if(!profileTarget||profileTarget===current)setTimeout(addMilestonePanel,0)}if(v==='notifications')renderNotifications();if(v==='store')renderStore();if(v==='live')renderLive();if(v==='gaming')renderGaming();if(v==='dragon')renderDragon();if(v==='following')renderPeopleSearch();if(v==='explore')$('explore').innerHTML='<div class="panel"><h2>Explorar Perú 🇵🇪</h2><p class="muted">#ComidaPeruana　#HumorPeruano　#MiBarrio　#OrgulloPeruano</p><p>Pronto podrás descubrir videos por categoría y ciudad.</p><p class="notice">LIKEPE mantiene una comunidad apta para todos los públicos; no incluye una sección de contenido adulto.</p></div>'}
 
@@ -1667,7 +1658,7 @@ function showView(v){if(v!=='profile')profileTarget=null;$('mobileMenu')?.classL
 async function renderNotifications(){
  const host=$('notifications');
  const localItems=JSON.parse(localStorage.getItem('likepe-notifications')||'[]');let cloudItems=[];
- try{const fb=window.likepeFirebase,me=fb?.auth.currentUser;if(fb&&me){const snap=await fb.get(fb.ref(fb.database,`users/${me.uid}/notifications`));if(snap.exists())cloudItems=Object.values(snap.val()||{}).map(n=>({title:n.type==='follow'?'Nuevo seguidor':(n.type==='dragon_donation'?'¡Donación para tu dragón!':(n.title||'LIKEPE')),body:n.type==='follow'?`@${n.fromUsername||'usuario'} empezó a seguirte.`:(n.body||''),created:n.createdAt||Date.now()}));}}catch(e){console.warn('No se pudieron cargar notificaciones',e)}
+ try{const fb=window.likepeFirebase,me=fb?.auth.currentUser;if(fb&&me){const snap=await fb.get(fb.ref(fb.database,`users/${me.uid}/notifications`));if(snap.exists())cloudItems=Object.values(snap.val()||{}).map(n=>({title:n.type==='follow'?'Nuevo seguidor':(n.title||'LIKEPE'),body:n.type==='follow'?`@${n.fromUsername||'usuario'} empezó a seguirte.`:(n.body||''),created:n.createdAt||Date.now()}));}}catch(e){console.warn('No se pudieron cargar notificaciones',e)}
  const items=[...cloudItems,...localItems].sort((a,b)=>(Number(b.created)||0)-(Number(a.created)||0));
  host.innerHTML=`<div class="panel notification-panel"><div class="row" style="align-items:center;justify-content:space-between"><h2>🔔 Notificaciones</h2><button class="smallbtn" id="clearNotifications">Limpiar</button></div>
  ${items.length?items.map(n=>`<div class="notification-item"><b>${esc(n.title||'LIKEPE')}</b><p>${esc(n.body||'')}</p><small>${new Date(n.created||Date.now()).toLocaleString('es-PE')}</small></div>`).join(''):'<div class="empty"><div style="font-size:32px">🔔</div><b>Aún no tienes notificaciones</b><p>Cuando alguien te siga, aparecerá aquí.</p></div>'}
