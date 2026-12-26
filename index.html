@@ -1586,7 +1586,7 @@ function renderDragon(){
  window.dispatchEvent(new Event('likepe:dragon-updated'));
  const host=$('dragon');if(!host)return;const d=dragonLoad(),n=dragonStage(d),st=DRAGON_STAGES[n],next=DRAGON_STAGES[n+1];
  const pct=(v)=>Math.max(0,Math.min(100,v));
- const dragonVisual=['🥚','🐣','🐉','🐲','🐲','🐉','🐉','🐉','🐉','🐉'][n];
+ const dragonVisual=['🥚','🐣','🐣','🐉','🐉','🐉','🐉','🐉','🐉','🐉'][n];
  host.innerHTML=`<div class="panel" style="background:radial-gradient(circle at 50% 0%,#6337a866,transparent 55%),linear-gradient(145deg,#171326,#111722);border:1px solid #8055bd;color:#fff">
  <div style="text-align:center;font-size:12px;letter-spacing:2px;color:#d9b8ff;font-weight:900">LIKEPE · CRIATURA LEGENDARIA</div>
  <h2 style="text-align:center;font-size:27px;margin:8px 0">🐉 Mi Dragón</h2>
@@ -1603,6 +1603,17 @@ function renderDragon(){
  <div class="gift-card"><span class="gift-icon">🎾</span><h3>Jugar</h3><small>Aumenta su felicidad</small><button class="primary" data-dragon-action="play">Jugar</button></div>
  <div class="gift-card"><span class="gift-icon">⚔️</span><h3>Entrenar</h3><small>Gana experiencia</small><button class="primary" data-dragon-action="train">Entrenar</button></div>
  <div class="gift-card"><span class="gift-icon">😴</span><h3>Descansar</h3><small>Recupera energía</small><button class="primary" data-dragon-action="rest">Descansar</button></div></div>
+ <div class="panel" style="margin-top:14px;background:#211b35;border:1px solid #8b5cf6">
+ <h3>🎁 Regalos y donaciones para tu dragón</h3>
+ <p style="color:#ddd2f5">Tu dragón podrá ganar progreso al enviar y recibir regalos. También podrá recibir comida mediante donaciones y ayudar a otros dragones.</p>
+ <div class="gift-grid">
+  <div class="gift-card"><span class="gift-icon">🎁</span><h3>Enviar regalos</h3><small>Reconoce a otros creadores y gana puntos de participación.</small></div>
+  <div class="gift-card"><span class="gift-icon">💝</span><h3>Recibir regalos</h3><small>Los regalos recibidos aportarán progreso para tu mascota.</small></div>
+  <div class="gift-card"><span class="gift-icon">🍖</span><h3>Recibir donaciones</h3><small>Consigue comida y recursos para cuidarlo.</small></div>
+  <div class="gift-card"><span class="gift-icon">🤝</span><h3>Dar donaciones</h3><small>Ayuda a otros usuarios y recibe reconocimiento.</small></div>
+ </div>
+ <p class="notice">Las transferencias entre usuarios y las recompensas de likes/regalos requieren conexión y validaciones seguras en Firebase; esta pantalla no simula transferencias reales.</p>
+ </div>
  <div class="season-box"><b>🌟 Progreso de evolución</b><p style="color:#ddd2f5">${next?`${d.xp} / ${next.need} XP · Faltan ${Math.max(0,next.need-d.xp)} XP para ${next.name}`:'¡Has alcanzado la etapa máxima Celestial!'}</p><div style="height:10px;background:#ffffff22;border-radius:9px;overflow:hidden"><div style="height:100%;width:${next?pct((d.xp-st.need)/(next.need-st.need)*100):100}%;background:linear-gradient(90deg,#a855f7,#facc15)"></div></div></div>
  <p class="notice">Tu progreso se guarda en este navegador. Para competir entre distintos usuarios y dispositivos será necesario conectar el juego a la base de datos de LIKEPE.</p></div>`;
  host.querySelector('#dragonRename').onclick=()=>{const name=host.querySelector('#dragonName').value.trim();if(!name){say('Escribe un nombre para tu dragón');return;}d.name=name.slice(0,18);dragonSave(d);renderDragon();say('¡Nombre guardado!');};
