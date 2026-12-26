@@ -750,6 +750,43 @@ body{min-height:100dvh;padding-top:env(safe-area-inset-top, 0px);padding-bottom:
 @media(max-width:560px){.likepe-prestige-showcase{padding:13px;border-radius:17px}.prestige-showcase-row{min-height:62px;padding:8px 9px;gap:10px}.prestige-showcase-emblem{width:44px;height:44px;flex-basis:44px}.prestige-showcase-copy b{font-size:13px}.prestige-showcase-copy small{font-size:10px}.prestige-showcase-row:nth-child(10) .prestige-showcase-emblem{width:48px;height:48px;flex-basis:48px}}
 @media(prefers-reduced-motion:reduce){.prestige-side .dragon-emblem,.dragon-emblem.rank-9{animation:none!important}.prestige-showcase-row{transition:none!important}}
 
+
+
+/* LIKEPE - PRUEBA 1: zona segura y encuadre de pantalla Android */
+@media (max-width:560px) {
+  :root { --likepe-safe-top: max(env(safe-area-inset-top, 0px), 32px); --likepe-safe-bottom: max(env(safe-area-inset-bottom, 0px), 20px); }
+  html, body { height:100%; min-height:100%; }
+  .app, main { height:100dvh !important; min-height:100dvh !important; }
+  main > .top {
+    top:0 !important;
+    height:calc(54px + var(--likepe-safe-top)) !important;
+    padding:calc(var(--likepe-safe-top) + 4px) 14px 5px !important;
+  }
+  main > .tabs {
+    top:calc(53px + var(--likepe-safe-top)) !important;
+  }
+  #feed {
+    inset:0 0 calc(76px + var(--likepe-safe-bottom)) 0 !important;
+  }
+  #feed > .post {
+    height:calc(100dvh - 76px - var(--likepe-safe-bottom)) !important;
+  }
+  #feed > .post .posthead {
+    top:calc(96px + var(--likepe-safe-top)) !important;
+  }
+  #feed > .post .video-actions-rail {
+    bottom:calc(112px + var(--likepe-safe-bottom)) !important;
+  }
+  #feed > .post .video-view-count {
+    bottom:calc(72px + var(--likepe-safe-bottom)) !important;
+  }
+  .bottom {
+    bottom:0 !important;
+    min-height:76px !important;
+    padding:9px 4px var(--likepe-safe-bottom) !important;
+  }
+}
+
 </style>
 
 <style id="likepe-author-top-right-fix">
@@ -2245,7 +2282,7 @@ function theme(t){document.body.classList.toggle('light',t==='light');$('darkBtn
  const DAY=()=>new Date().toLocaleDateString('en-CA');
  const read=(k,d)=>{try{return JSON.parse(localStorage.getItem(k)||JSON.stringify(d))}catch(_){return d}};
  const write=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
- function balance(){const x=read('likepe-dragon-food-wallet',{day:DAY(),points:0,claimed:{}});if(x.day!==DAY()){x.day=DAY();x.points=0;x.claimed={};write('likepe-dragon-food-wallet',x)}return x}
+ function balance(){const x=read('likepe-dragon-food-wallet',{day:DAY(),points:0,claimed:{}});if(x.day!==DAY()){x.day=DAY();x.claimed={};write('likepe-dragon-food-wallet',x)}x.points=Math.max(0,Math.min(150,Number(x.points)||0));return x}
  function reward(key,amount){const w=balance();if(w.claimed[key])return;const today=Object.keys(w.claimed).length;if(today>=20)return;w.claimed[key]=1;w.points=Math.min(150,(Number(w.points)||0)+amount);write('likepe-dragon-food-wallet',w);window.dispatchEvent(new CustomEvent('likepe:food-points',{detail:{points:w.points,added:amount}}));}
  window.likepeDragonFoodBalance=()=>balance().points;
  window.likepeRewardFood=(key,amount)=>reward(key,amount);
@@ -2285,9 +2322,26 @@ const STAGES=[
 ];
 function load(){
  let d;try{d=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
- if(d)return d;
+ if(d&&typeof d==='object'){
+  d.name=String(d.name||'Chispa').slice(0,18);
+  d.xp=Math.max(0,Math.min(4500,Number(d.xp)||0));
+  d.food=Math.max(0,Math.min(100,Number(d.food??65)||0));
+  d.wins=Math.max(0,Number(d.wins)||0);
+  d.sleeping=!!d.sleeping;
+  save(d);return d;
+ }
  let old={};try{old=JSON.parse(localStorage.getItem('likepe-my-dragon-v1')||'{}')}catch(e){}
- d={name:old.name||'Chispa',xp:0,food:65,wins:Number(old.wins)||0,sleeping:false};
+ // Migrar el progreso del juego anterior sin hacer que un dragón ya avanzado vuelva a huevo.
+ const legacy=[0,30,80,150,250,380,540,730,950,1200];
+ let oldXp=Math.max(0,Number(old.xp)||0),oldStage=0;
+ legacy.forEach((need,i)=>{if(oldXp>=need)oldStage=i});
+ d={
+  name:String(old.name||'Chispa').slice(0,18),
+  xp:STAGES[oldStage].xp,
+  food:Math.max(0,Math.min(100,Number(old.hunger??65)||0)),
+  wins:Math.max(0,Number(old.wins)||0),
+  sleeping:false
+ };
  save(d);return d;
 }
 function save(d){localStorage.setItem(KEY,JSON.stringify(d))}
@@ -2378,7 +2432,7 @@ function init(){
  companion();refresh();
 }
 const oldShow=window.showView;
-if(typeof oldShow==='function')window.showView=function(v){oldShow(v);setTimeout(refresh,0)};
+if(typeof oldShow==='function')window.showView=function(v){oldShow(v);if(v==='dragon')setTimeout(render,0);setTimeout(refresh,0)};
 window.renderDragon=render;
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
