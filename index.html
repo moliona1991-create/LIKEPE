@@ -937,6 +937,44 @@ body{min-height:100dvh;padding-top:env(safe-area-inset-top, 0px);padding-bottom:
 .likepe-audio-unlocked .first-audio-prompt{display:none!important}
 .video-stage{position:relative}
 </style>
+<style>
+
+/* LIKEPE · mascota acompañante: burbuja de voz y movimiento libre */
+#likepe-dragon-companion{
+  position:fixed; right:18px; bottom:118px; z-index:99999;
+  width:76px; height:76px; display:flex; align-items:center; justify-content:center;
+  touch-action:none; user-select:none; -webkit-user-select:none; cursor:grab;
+}
+#likepe-dragon-companion.dragging{cursor:grabbing}
+#likepe-dragon-companion .ldc-dragon{
+  width:72px;height:72px;border:1px solid #c084fc;border-radius:50%;
+  background:radial-gradient(circle at 35% 25%,#38204f,#171126 72%);
+  box-shadow:0 0 18px #a855f788,0 6px 22px #0008;
+  display:grid;place-items:center;font-size:48px;line-height:1;
+  transition:transform .2s,filter .2s;
+}
+#likepe-dragon-companion .ldc-dragon:active{transform:scale(.94)}
+#likepe-dragon-companion.sleeping .ldc-dragon{filter:grayscale(.7) brightness(.75)}
+#likepe-dragon-companion.sleeping .ldc-dragon:after{
+  content:"💤";position:absolute;top:-7px;right:-3px;font-size:22px;
+}
+#likepe-dragon-bubble{
+  position:absolute;right:68px;bottom:28px;max-width:min(230px,62vw);
+  padding:11px 14px;border:1.5px solid #b879ff;border-radius:18px 18px 5px 18px;
+  color:#fff;background:linear-gradient(135deg,#211632f5,#111827f5);
+  box-shadow:0 5px 20px #0008;font-size:13px;font-weight:700;line-height:1.35;
+  opacity:0;transform:translateY(7px) scale(.96);pointer-events:none;
+  transition:opacity .22s,transform .22s;
+}
+#likepe-dragon-bubble.show{opacity:1;transform:translateY(0) scale(1)}
+#likepe-dragon-companion.sleeping #likepe-dragon-bubble{display:none}
+@media(max-width:520px){
+ #likepe-dragon-companion{width:68px;height:68px}
+ #likepe-dragon-companion .ldc-dragon{width:64px;height:64px;font-size:43px}
+ #likepe-dragon-bubble{right:59px;bottom:25px;font-size:12px}
+}
+
+</style>
 </head>
 <body>
 <div class="app">
@@ -2105,5 +2143,88 @@ function theme(t){document.body.classList.toggle('light',t==='light');$('darkBtn
 .prestige-modal-emblem{width:150px;height:150px;}
 .prestige-modal-emblem img{filter:drop-shadow(0 0 22px #c084fc);}
 </style>
+
+
+<script>
+/* Mascota flotante LIKEPE: arrastrar, hablar en nube y tocar para dormir/despertar. */
+(function(){
+  if(document.getElementById('likepe-dragon-companion')) return;
+  const KEY='likepe-dragon-companion-v1';
+  const lines=[
+    '¡Hola! ¿Vamos a ver videos? 🐉',
+    '¡Estoy creciendo contigo! ✨',
+    '¡No olvides darme comida! 🍖',
+    '¡Hoy será un gran día en LIKEPE! 💜',
+    '¿Listos para una nueva aventura?'
+  ];
+  let saved={x:null,y:null,sleeping:false};
+  try{saved={...saved,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch(e){}
+  const pet=document.createElement('div');
+  pet.id='likepe-dragon-companion';
+  pet.setAttribute('role','group');
+  pet.setAttribute('aria-label','Dragón acompañante. Toca para dormir o despertar y arrastra para moverlo.');
+  pet.innerHTML='<div id="likepe-dragon-bubble" aria-live="polite"></div><button type="button" class="ldc-dragon" aria-label="Dormir o despertar al dragón">🐉</button>';
+  document.body.appendChild(pet);
+  const bubble=pet.querySelector('#likepe-dragon-bubble');
+  const dragon=pet.querySelector('.ldc-dragon');
+  let dragging=false,moved=false,startX=0,startY=0,originX=0,originY=0,hideTimer=null;
+  function save(){try{localStorage.setItem(KEY,JSON.stringify(saved))}catch(e){}}
+  function applyPosition(){
+    if(saved.x===null||saved.y===null){pet.style.right='18px';pet.style.left='auto';pet.style.top='auto';pet.style.bottom='118px';return}
+    const x=Math.max(0,Math.min(innerWidth-pet.offsetWidth,saved.x));
+    const y=Math.max(0,Math.min(innerHeight-pet.offsetHeight,saved.y));
+    pet.style.left=x+'px';pet.style.top=y+'px';pet.style.right='auto';pet.style.bottom='auto';
+    saved.x=x;saved.y=y;
+  }
+  function setSleep(v){
+    saved.sleeping=v;pet.classList.toggle('sleeping',v);
+    dragon.setAttribute('aria-label',v?'Despertar al dragón':'Poner a dormir al dragón');
+    if(v){bubble.classList.remove('show');clearTimeout(hideTimer)}
+    else speak('¡Desperté! ¡Vamos a ver videos! 💜');
+    save();
+  }
+  function speak(message){
+    if(saved.sleeping)return;
+    bubble.textContent=message||lines[Math.floor(Math.random()*lines.length)];
+    bubble.classList.add('show');clearTimeout(hideTimer);
+    hideTimer=setTimeout(()=>bubble.classList.remove('show'),3600);
+  }
+  pet.classList.toggle('sleeping',!!saved.sleeping);
+  dragon.setAttribute('aria-label',saved.sleeping?'Despertar al dragón':'Poner a dormir al dragón');
+  requestAnimationFrame(applyPosition);
+  dragon.addEventListener('pointerdown',e=>{
+    if(e.button!==undefined&&e.button!==0)return;
+    dragging=true;moved=false;startX=e.clientX;startY=e.clientY;
+    const r=pet.getBoundingClientRect();originX=r.left;originY=r.top;
+    pet.classList.add('dragging');try{dragon.setPointerCapture(e.pointerId)}catch(_){}
+  });
+  dragon.addEventListener('pointermove',e=>{
+    if(!dragging)return;
+    const dx=e.clientX-startX,dy=e.clientY-startY;
+    if(Math.abs(dx)>5||Math.abs(dy)>5)moved=true;
+    if(!moved)return;
+    const x=Math.max(0,Math.min(innerWidth-pet.offsetWidth,originX+dx));
+    const y=Math.max(0,Math.min(innerHeight-pet.offsetHeight,originY+dy));
+    pet.style.left=x+'px';pet.style.top=y+'px';pet.style.right='auto';pet.style.bottom='auto';
+    saved.x=x;saved.y=y;
+  });
+  function endDrag(){
+    if(!dragging)return;dragging=false;pet.classList.remove('dragging');
+    if(moved)save();
+  }
+  dragon.addEventListener('pointerup',endDrag);
+  dragon.addEventListener('pointercancel',endDrag);
+  dragon.addEventListener('click',e=>{
+    e.preventDefault();e.stopPropagation();
+    if(moved){moved=false;return}
+    setSleep(!saved.sleeping);
+  });
+  window.addEventListener('resize',applyPosition);
+  if(!saved.sleeping){
+    setTimeout(()=>speak(),1700);
+    setInterval(()=>speak(),18000);
+  }
+})();
+</script>
 
 </body></html>
