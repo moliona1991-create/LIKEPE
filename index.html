@@ -2386,41 +2386,52 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 
 
 <style id="likepe-comments-glass-refresh">
-/* LIKEPE: comentarios tipo cristal, con el video visible y nitido */
+/* LIKEPE · comentarios cristal: video nítido + panel legible */
 .modalback:has(#commentForm){
-  background:rgba(0,0,0,.18)!important;
+  background:rgba(4,6,12,.20)!important;
   -webkit-backdrop-filter:none!important;
   backdrop-filter:none!important;
+  padding:clamp(10px,3vw,18px)!important;
 }
 .modal:has(#commentForm){
-  background:rgba(18,21,31,.70)!important;
-  border:1px solid rgba(210,190,255,.24)!important;
-  border-radius:26px!important;
-  box-shadow:0 18px 55px rgba(0,0,0,.34), inset 0 1px 0 rgba(255,255,255,.10)!important;
-  -webkit-backdrop-filter:blur(9px) saturate(135%)!important;
-  backdrop-filter:blur(9px) saturate(135%)!important;
-}
-.modal:has(#commentForm) .modalhead{border-bottom:1px solid rgba(255,255,255,.10)!important}
-.modal:has(#commentForm) .panel{
-  background:rgba(255,255,255,.055)!important;
-  border:1px solid rgba(255,255,255,.085)!important;
-}
-.modal:has(#commentForm) textarea{
-  background:rgba(8,11,19,.42)!important;
-  border:1px solid rgba(220,205,255,.22)!important;
+  display:flex!important;flex-direction:column!important;gap:12px!important;
+  width:min(100%,460px)!important;max-height:min(88dvh,760px)!important;
+  overflow:hidden!important;padding:18px!important;
+  background:rgba(20,23,34,.78)!important;
   color:#fff!important;
-  border-radius:15px!important;
+  border:1px solid rgba(224,205,255,.27)!important;
+  border-radius:25px!important;
+  box-shadow:0 20px 60px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.12)!important;
+  -webkit-backdrop-filter:blur(6px) saturate(125%)!important;
+  backdrop-filter:blur(6px) saturate(125%)!important;
 }
-.modal:has(#commentForm) textarea:focus{
-  outline:none!important;border-color:rgba(190,145,255,.75)!important;
-  box-shadow:0 0 0 3px rgba(168,85,247,.15)!important;
+.modal:has(#commentForm) .modalhead{flex:0 0 auto;padding-bottom:10px;border-bottom:1px solid rgba(255,255,255,.12)!important}
+.modal:has(#commentForm) #commentList{flex:1 1 auto;min-height:70px;overflow-y:auto;overscroll-behavior:contain;padding:0 2px;scrollbar-width:thin}
+.modal:has(#commentForm) .comment-item,
+.modal:has(#commentForm) .panel{background:rgba(255,255,255,.075)!important;border:1px solid rgba(255,255,255,.11)!important;border-radius:15px!important;color:#fff!important}
+.modal:has(#commentForm) #commentForm{flex:0 0 auto;margin:0;padding-top:10px;border-top:1px solid rgba(255,255,255,.10)}
+.modal:has(#commentForm) .field{margin:0 0 10px;gap:8px}
+.modal:has(#commentForm) .field label{color:rgba(255,255,255,.88)!important;font-size:13px}
+.modal:has(#commentForm) #commentEmojis{gap:6px!important}
+.modal:has(#commentForm) .emoji-insert{background:rgba(255,255,255,.10)!important;border:1px solid rgba(255,255,255,.10)!important;min-width:36px;min-height:36px}
+.modal:has(#commentForm) textarea{
+  display:block;width:100%;min-height:82px;max-height:150px;resize:vertical;
+  padding:13px 14px!important;background:rgba(8,10,17,.88)!important;
+  border:1px solid rgba(220,205,255,.28)!important;border-radius:15px!important;
+  color:#fff!important;line-height:1.45;outline:none!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
 }
-.modal:has(#commentForm) .primary{
-  border-radius:15px!important;
-  box-shadow:0 7px 22px rgba(168,85,247,.20)!important;
+.modal:has(#commentForm) textarea::placeholder{color:rgba(255,255,255,.56)!important}
+.modal:has(#commentForm) textarea:focus{border-color:rgba(194,155,255,.9)!important;box-shadow:0 0 0 3px rgba(168,85,247,.18)!important}
+.modal:has(#commentForm) .primary{width:100%;min-height:47px;border-radius:15px!important;box-shadow:0 7px 22px rgba(168,85,247,.22)!important}
+.modal:has(#commentForm) .demo-label{flex:0 0 auto;margin:0;color:rgba(255,255,255,.62)!important;font-size:11px;line-height:1.35}
+@media(max-width:520px){
+ .modalback:has(#commentForm){place-items:end center!important;padding:8px!important}
+ .modal:has(#commentForm){width:100%!important;max-height:88dvh!important;border-radius:23px 23px 18px 18px!important;padding:15px!important}
+ .modal:has(#commentForm) textarea{font-size:16px!important;min-height:76px}
 }
 @media(prefers-reduced-transparency:reduce){
- .modal:has(#commentForm){background:rgba(18,21,31,.92)!important;backdrop-filter:none!important}
+ .modal:has(#commentForm){background:rgba(20,23,34,.96)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 }
 </style>
 
